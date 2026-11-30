@@ -51,7 +51,7 @@
             @php
                 $tradeMember = auth('trade_member')->user()?->traderMemberAccount;
             @endphp
-            <form action="{{ route('membership.freight-forwarding.store') }}"
+            <form action="{{ route('trade-buyer.store') }}"
                 method="POST"
                 enctype="multipart/form-data" id="buyerForm">
             @csrf
@@ -70,14 +70,14 @@
 
                         <!-- Product / Commodity -->
                         <div class="col-md-6">
-                            <label for="product_name" class="form-label">
+                            <label for="product_commodity" class="form-label">
                                 Product / Commodity <span>*</span>
                             </label>
 
                             <input
                                 type="text"
-                                id="product_name"
-                                name="product_name"
+                                id="product_commodity"
+                                name="product_commodity"
                                 class="form-control"
                                 placeholder="e.g. Rice, Steel, Cotton, Machinery"
                                 required
@@ -86,13 +86,13 @@
 
                         <!-- Product Specifications -->
                         <div class="col-md-6">
-                            <label for="product_description" class="form-label">
+                            <label for="product_specifications" class="form-label">
                                 Product Specifications / Description
                             </label>
 
                             <textarea
-                                id="product_description"
-                                name="product_description"
+                                id="product_specifications"
+                                name="product_specifications"
                                 class="form-control"
                                 rows="3"
                                 placeholder="Describe the product specifications, grade, quality, packaging, etc."
@@ -214,15 +214,15 @@
 
                         <!-- Origin Country -->
                         <div class="col-md-6">
-                            <label for="from_country" class="form-label">
+                            <label for="country_of_origin" class="form-label">
                                 Origin / From Country <span>*</span>
                             </label>
 
                             <select
                                 class="form-control"
                                 placeholder="Enter country"
-                                name="from_country"
-                                id="from_country"
+                                name="country_of_origin"
+                                id="country_of_origin"
                                 required
                             >
                                 <option value="" disabled selected>
@@ -239,15 +239,15 @@
 
                         <!-- Destination Country -->
                         <div class="col-md-6">
-                            <label for="to_country" class="form-label">
+                            <label for="country_of_supply" class="form-label">
                                 Destination / To Country <span>*</span>
                             </label>
 
                             <select
                                 class="form-control"
                                 placeholder="Enter country"
-                                name="to_country"
-                                id="to_country"
+                                name="country_of_supply"
+                                id="country_of_supply"
                                 required
                             >
                                 <option value="" disabled selected>
@@ -311,17 +311,31 @@
                                 >
                             </div>
 
+                            <div class="col-md-6">
+                                <label for="company_website">
+                                    Company Website
+                                </label>
+
+                                <input
+                                    type="url"
+                                    class="form-control"
+                                    id="company_website"
+                                    name="company_website"
+                                    value="{{ $tradeMember?->company_website ?? '' }}"
+                                >
+                            </div>
+
                             <!-- Country -->
                             <div class="col-md-6">
-                                <label for="company_country" class="form-label">
+                                <label for="country" class="form-label">
                                     Country <span>*</span>
                                 </label>
 
                                 <select
                                     class="form-control"
                                     placeholder="Enter country"
-                                    name="company_country"
-                                    id="company_country"
+                                    name="country"
+                                    id="country"
                                     required
                                 >
                                     <option value="" disabled {{ !$tradeMember?->country ? 'selected' : '' }}>
@@ -353,14 +367,14 @@
 
                             <!-- Contact Person -->
                             <div class="col-md-6">
-                                <label for="contact_person" class="form-label">
+                                <label for="contact_person_name" class="form-label">
                                     Contact Person Name <span>*</span>
                                 </label>
 
                                 <input
                                     type="text"
-                                    id="contact_person"
-                                    name="contact_person"
+                                    id="contact_person_name"
+                                    name="contact_person_name"
                                     class="form-control"
                                     value="{{ old('contact_person', $tradeMember?->contact_person) }}"
                                     required
@@ -394,14 +408,14 @@
 
                             <!-- Phone Number -->
                             <div class="col-md-6">
-                                <label for="phone" class="form-label">
+                                <label for="phone_number" class="form-label">
                                     Phone Number <span>*</span>
                                 </label>
 
                                 <input
                                         type="tel"
-                                        id="phone"
-                                        name="phone"
+                                        id="phone_number"
+                                        name="phone_number"
                                         class="form-control"
                                         placeholder="Enter your phone number"
                                         value="{{ old('phone', $tradeMember?->phone) }}"
@@ -443,8 +457,8 @@
                                             @if($type === 'Other')
                                                 <input type="text"
                                                     class="form-control other-specify-input"
-                                                    name="business_type_other"
-                                                    value="{{ $tradeMember->business_type_other }}"
+                                                    name="trader_type_other"
+                                                    value="{{ old('trader_type_other', $tradeMember->business_type_other) }}"
                                                     placeholder="Please specify"
                                                     maxlength="255">
 
@@ -452,7 +466,7 @@
 
                                                 <label class="choice-option">
                                                     <input type="checkbox"
-                                                        name="business_types[]"
+                                                        name="trader_type[]"
                                                         value="{{ $type }}"
                                                         checked>
                                                     <span>{{ $type }}</span>
@@ -489,6 +503,19 @@
                                 >
                             </div>
 
+                            <div class="col-md-6">
+                                <label for="company_website">
+                                    Company Website
+                                </label>
+
+                                <input
+                                    type="url"
+                                    class="form-control"
+                                    id="company_website"
+                                    name="company_website"
+                                    placeholder="https://example.com"
+                                >
+                            </div>
                             <!-- Country -->
                             <div class="col-md-6">
                                 <label for="company_country" class="form-label">
@@ -531,14 +558,14 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="contact_person" class="form-label">
+                                <label for="contact_person_name" class="form-label">
                                     Contact Person Name <span>*</span>
                                 </label>
 
                                 <input
                                     type="text"
-                                    id="contact_person"
-                                    name="contact_person"
+                                    id="contact_person_name"
+                                    name="contact_person_name"
                                     class="form-control"
                                     placeholder="Enter contact person's full name"
                                     required
@@ -572,14 +599,14 @@
 
                             <!-- Phone Number -->
                             <div class="col-md-6">
-                                <label for="phone" class="form-label">
+                                <label for="phone_number" class="form-label">
                                     Phone Number <span>*</span>
                                 </label>
 
                                 <input
                                     type="tel"
-                                    id="phone"
-                                    name="phone"
+                                    id="phone_number"
+                                    name="phone_number"
                                     class="form-control"
                                     placeholder="Enter your phone number"
                                     required
@@ -624,10 +651,10 @@
                                                 <input
                                                     class="form-check-input"
                                                     type="checkbox"
-                                                    name="business_types[]"
+                                                    name="trader_type[]"
                                                     id="{{ $id }}"
                                                     value="{{ $value }}"
-                                                    {{ in_array($value, $guestBusinessTypes ?? []) ? 'checked' : '' }}
+                                                    {{ in_array($value, old('trader_type', $guestBusinessTypes ?? [])) ? 'checked' : '' }}
                                                 >
 
                                                 <label class="form-check-label" for="{{ $id }}">
@@ -639,7 +666,7 @@
                                                 <input
                                                     type="text"
                                                     class="form-control mt-2 other-specify-input"
-                                                    name="business_type_other"
+                                                    name="trader_type_other"
                                                     placeholder="Please specify"
                                                     maxlength="255"
                                                 >
@@ -657,8 +684,8 @@
                     <label class="membership-agreement-label">
                         <input
                             type="checkbox"
-                            id="permission_to_share_data_confirmed"
-                            name="permission_to_share_data_confirmed"
+                            id="information_accuracy_declaration"
+                            name="information_accuracy_declaration"
                             value="1"
                             required
                         >
@@ -676,8 +703,8 @@
                     <label class="membership-agreement-label">
                         <input
                             type="checkbox"
-                            id="platform_disclaimer_accepted"
-                            name="platform_disclaimer_accepted"
+                            id="verification_authorization"
+                            name="verification_authorization"
                             value="1"
                             required
                         >
@@ -850,7 +877,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     
     const freightForm = document.getElementById("buyerForm");
-    const phoneInput = document.getElementById('phone');
+    const phoneInput = document.getElementById('phone_number');
     const phoneFullInput = document.getElementById('phone_full');
     const phoneDialCodeInput = document.getElementById('phone_dial_code');
 

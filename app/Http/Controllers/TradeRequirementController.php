@@ -1,0 +1,139 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use App\Models\TradeSupplier;
+use App\Models\TradeBuyer;
+use App\Models\TraderMemberAccount;
+use App\Http\Requests\StoreTradeSupplierRequest;
+use App\Http\Requests\StoreTradeBuyerRequest;
+
+class TradeRequirementController extends Controller
+{
+    /**
+     * Store Seller / Supplier Requirement
+     */
+    public function storeSupplier(StoreTradeSupplierRequest $request)
+    {
+        return $this->saveRequirement(
+            $request,
+            TradeSupplier::class
+        );
+    }
+
+    public function storeBuyer(StoreTradeBuyerRequest $request)
+    {
+        return $this->saveRequirement(
+            $request,
+            TradeBuyer::class
+        );
+    }
+
+    /**
+     * Common method for saving Buyer and Supplier requirements
+     */
+    private function saveRequirement(
+        Request $request,
+        string $modelClass
+    ): JsonResponse {
+
+        // Validate submitted form data
+        $validated = $request->validated();
+
+        $email = strtolower(trim($validated['business_email']));
+
+        /*
+        |--------------------------------------------------------------------------
+        | Identify Trade Member or Guest
+        |--------------------------------------------------------------------------
+        */
+
+        $isTradeMember = false;
+        $tradeMemberAccountId = null;
+
+        // Check authenticated Trade Member
+        $credential = Auth::guard('trade_member')->user();
+
+        if ($credential) {
+
+            // Get associated Trade Member account
+            $member = TraderMemberAccount::query()
+                ->where('id', $credential->trader_member_account_id)
+                ->whereRaw('LOWER(application_status) = ?', ['approved'])
+                ->first();
+
+            if (!$member) {
+                return response()->json([
+                    'message' => 'Unable to verify your Trade Member account. Please log in again.',
+                ], 401);
+            }
+
+            // Ensure submitted email matches registered business email
+            if (strtolower($member->business_email) !== $email) {
+                return response()->json([
+                    'message' => 'Please use your registered Trade Member business email.',
+                ], 422);
+            }
+
+            $isTradeMember = true;
+            $tradeMemberAccountId = $member->id;
+
+        } else {
+
+            /*
+             * Guest email verification
+             * Email must match the verified session email.
+             */
+
+            $verifiedEmail = $request->session()->get('guest_verified_email');
+
+            if (!$verifiedEmail || strtolower($verifiedEmail) !== $email) {
+                return response()->json([
+                    'message' => 'Please verify your business email before submitting the form.',
+                ], 422);
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Prepare Database Data
+        |--------------------------------------------------------------------------
+        */
+
+        $data = $validated;
+
+        $data['business_email'] = $email;
+
+        // These values are controlled by the server, not the submitted form.
+        $data['is_trade_member'] = $isTradeMember;
+
+        $data['trader_member_account_id'] = $tradeMemberAccountId;
+
+        // Email is verified only after server-side verification.
+        $data['email_verified'] = true;
+
+        /*
+        |--------------------------------------------------------------------------
+        | Save Buyer / Supplier Requirement
+        |--------------------------------------------------------------------------
+        */
+
+        $requirement = $modelClass::create($data);
+
+        return response()->json([
+            'success' => true,
+            'message' => $isTradeMember
+                ? 'Your requirement has been submitted successfully as a Trade Member.'
+                : 'Your requirement has been submitted successfully.',
+            'data' => [
+                'id' => $requirement->id,
+                'business_email' => $requirement->business_email,
+                'is_trade_member' => $requirement->is_trade_member,
+                'application_status' => 'pending',
+            ],
+        ], 201);
+    }
+}

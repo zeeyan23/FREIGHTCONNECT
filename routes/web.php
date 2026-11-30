@@ -10,6 +10,7 @@ use App\Http\Controllers\TradeMemberAuthController;
 use App\Http\Controllers\FreightConnectAccountController;
 use App\Http\Controllers\FreightConnectAuthController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\TradeRequirementController;
 use App\Models\News;
 
 Route::get('/', function () {
@@ -163,6 +164,16 @@ Route::post('/trade-member/logout', [
     'logout'
 ])->middleware('auth:trade_member')
   ->name('trade-member.logout');
+
+Route::post('/trade-supplier/store', [
+    TradeRequirementController::class,
+    'storeSupplier'
+])->middleware('throttle:10,1')->name('trade-supplier.store');
+
+Route::post('/trade-buyer/store', [
+    TradeRequirementController::class,
+    'storeBuyer'
+])->middleware('throttle:10,1')->name('trade-buyer.store');
 
 Route::middleware('auth:freightconnect')->group(function () {
 
