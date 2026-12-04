@@ -159,14 +159,26 @@
                                     <span>Retailer</span>
                                 </label>
 
-                                <label class="choice-option">
+                                <div class="other-option-wrapper">
+                                    <label class="choice-option">
+                                        <input
+                                            type="checkbox"
+                                            name="looking_for[]"
+                                            value="Other"
+                                            id="looking_for_other"
+                                        >
+                                        <span>Other</span>
+                                    </label>
+
                                     <input
-                                        type="checkbox"
-                                        name="looking_for[]"
-                                        value="Other"
+                                        type="text"
+                                        class="other-specify-input"
+                                        name="looking_for_other"
+                                        id="looking_for_other_text"
+                                        placeholder="Please specify"
+                                        maxlength="255"
                                     >
-                                    <span>Other</span>
-                                </label>
+                                </div>
 
                             </div>
                         </div>
@@ -684,46 +696,11 @@
                 </div>
 
                 <div class="membership-agreement">
-
-                    <label class="membership-agreement-label">
-
-                        <input
-                            type="checkbox"
-                            name="membership_terms_accepted"
-                            value="1"
-                            required
-                        >
-
-                        <span class="membership-custom-check">
-                            <i class="fa-solid fa-check"></i>
-                        </span>
-
-                        <span class="membership-agreement-text">
-
-                            I have read, understood and agree to the
-
-                            <a
-                                href="{{ route('legal.membership-terms') }}"
-                                target="_blank"
-                            >
-                                FreightConnect Membership Terms & Conditions
-                            </a>
-
-                            and agree to comply with them throughout my membership.
-
-                            <strong>*</strong>
-
-                        </span>
-
-                    </label>
-
-                                        
-                    <!-- Information Accuracy Declaration -->
                     <label class="membership-agreement-label">
                         <input
                             type="checkbox"
-                            id="information_accuracy_confirmed"
-                            name="information_accuracy_confirmed"
+                            id="information_accuracy_declaration"
+                            name="information_accuracy_declaration"
                             value="1"
                             required
                         >
@@ -732,8 +709,7 @@
                             <i class="fa-solid fa-check"></i>
                         </span>
                         <span class="membership-agreement-text">
-                            I confirm that the information provided is accurate and that I am
-                            authorized to submit this application on behalf of my company.
+                            Permission to share the inquiry and relevant company details with selected or matched paid members
                             <strong>*</strong>
                         </span>
                     </label>
@@ -742,8 +718,8 @@
                     <label class="membership-agreement-label">
                         <input
                             type="checkbox"
-                            id="verification_authorization_confirmed"
-                            name="verification_authorization_confirmed"
+                            id="verification_authorization"
+                            name="verification_authorization"
                             value="1"
                             required
                         >
@@ -751,16 +727,13 @@
                             <i class="fa-solid fa-check"></i>
                         </span>
                         <span class="membership-agreement-text">
-                            I authorize FreightConnect to verify the information provided,
-                            contact the listed business reference, and conduct reasonable
-                            business verification checks.
+                            Agreement that the platform facilitates introductions and does not guarantee transactions
                             <strong>*</strong>
                         </span>
                     </label>
 
 
                 </div>
-
                 <!-- Submit -->
                 <div class="form-submit d-flex flex-column align-items-center gap-2">
 

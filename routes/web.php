@@ -41,21 +41,15 @@ Route::get('/request-membership/freight-forwarding', function () {
 
 })->name('membership.freight-forwarding');
 
-Route::get('/search/suppliers', function () {
-    $countries = include base_path(
-        'vendor/umpirsky/country-list/data/en/country.php'
-    );
-    return view('search.suppliers', compact('countries'));
-})->name('search.suppliers');
+Route::get('/search/suppliers', [
+    TradeRequirementController::class,
+    'suppliers'
+])->name('search.suppliers');
 
-
-Route::get('/search/buyers', function () {
-    $countries = include base_path(
-        'vendor/umpirsky/country-list/data/en/country.php'
-    );
-
-    return view('search.buyers', compact('countries'));
-})->name('search.buyers');
+Route::get('/search/buyers', [
+    TradeRequirementController::class,
+    'buyers'
+])->name('search.buyers');
 
 Route::get('/create-account', function (Illuminate\Http\Request $request) {
 
@@ -114,6 +108,17 @@ Route::get('/news', [NewsController::class, 'index'])
 
 Route::get('/news/{slug}', [NewsController::class, 'show'])
     ->name('news.show');
+
+
+Route::prefix('marketplace')->name('marketplace.')->group(function () {
+
+    Route::get('/buyers', [TradeRequirementController::class, 'buyerMarketplace'])
+        ->name('buyers');
+
+    Route::get('/seller', [TradeRequirementController::class, 'sellerMarketplace'])
+        ->name('seller');
+
+});
 
 // POST METHODS
 

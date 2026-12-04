@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use App\Models\TradeSupplier;
@@ -36,7 +36,7 @@ class TradeRequirementController extends Controller
      * Common method for saving Buyer and Supplier requirements
      */
     private function saveRequirement(
-        Request $request,
+        FormRequest $request,
         string $modelClass
     ): JsonResponse {
 
@@ -135,5 +135,95 @@ class TradeRequirementController extends Controller
                 'application_status' => 'pending',
             ],
         ], 201);
+    }
+
+    /**
+     * Display all Supplier Requirements
+     */
+    public function suppliers()
+    {
+        $requirements = TradeSupplier::query()
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        $credential = Auth::guard('trade_member')->user();
+
+        $currentMemberId = $credential?->trader_member_account_id;
+
+        $countries = include base_path(
+            'vendor/umpirsky/country-list/data/en/country.php'
+        );
+
+        return view('search.suppliers', compact(
+            'requirements',
+            'currentMemberId',
+            'countries'
+        ));
+    }
+
+    /**
+     * Display all Buyer Requirements
+     */
+    public function buyers()
+    {
+        $requirements = TradeBuyer::query()
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        $credential = Auth::guard('trade_member')->user();
+
+        $currentMemberId = $credential?->trader_member_account_id;
+
+        $countries = include base_path(
+            'vendor/umpirsky/country-list/data/en/country.php'
+        );
+
+        return view('search.buyers', compact(
+            'requirements',
+            'currentMemberId',
+            'countries'
+        ));
+    }
+
+    /**
+     * Display Buyer Marketplace
+     */
+    public function buyerMarketplace()
+    {
+        $requirements = TradeBuyer::query()
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        $credential = Auth::guard('trade_member')->user();
+
+        $currentMemberId = $credential?->trader_member_account_id;
+
+        return view('marketplace.buyers', compact(
+            'requirements',
+            'currentMemberId'
+        ));
+    }
+
+    /**
+     * Display Seller Marketplace
+     */
+    public function sellerMarketplace()
+    {
+        $requirements = TradeSupplier::query()
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        $credential = Auth::guard('trade_member')->user();
+
+        $currentMemberId = $credential?->trader_member_account_id;
+
+        return view('marketplace.seller', compact(
+            'requirements',
+            'currentMemberId'
+        ));
     }
 }

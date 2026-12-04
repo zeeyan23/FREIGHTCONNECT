@@ -156,14 +156,26 @@
                                     <span>Wholesaler</span>
                                 </label>
 
-                                <label class="choice-option">
+                                <div class="other-option-wrapper">
+                                    <label class="choice-option">
+                                        <input
+                                            type="checkbox"
+                                            name="looking_for[]"
+                                            value="Other"
+                                            id="looking_for_other"
+                                        >
+                                        <span>Other</span>
+                                    </label>
+
                                     <input
-                                        type="checkbox"
-                                        name="looking_for[]"
-                                        value="Other"
+                                        type="text"
+                                        class="other-specify-input"
+                                        name="looking_for_other"
+                                        id="looking_for_other_text"
+                                        placeholder="Please specify"
+                                        maxlength="255"
                                     >
-                                    <span>Other</span>
-                                </label>
+                                </div>
 
                             </div>
                         </div>
