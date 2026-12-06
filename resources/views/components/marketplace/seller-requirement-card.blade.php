@@ -123,7 +123,7 @@
             <i class="fa-solid fa-boxes-stacked"></i>
             <small>Available Quantity</small>
             <strong>
-                {{ number_format((float) $requirement->required_quantity, 0) }}
+                {{ number_format((float) $requirement->available_quantity, 0) }}
                 {{ $requirement->unit_of_measurement }}
             </strong>
         </div>
