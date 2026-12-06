@@ -100,7 +100,7 @@
         color: #8491a1;
     }
 
-    @media(max-width: 1100px) {
+    @media(max-width: 768px) {
         .seller-marketplace-grid {
             grid-template-columns: 1fr;
         }

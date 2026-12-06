@@ -23,6 +23,7 @@ class StoreTradeBuyerRequest extends FormRequest
                 'string',
                 'in:Seller,Exporter,Manufacturer,Distributor,Wholesaler,Other'
             ],
+            'looking_for_other' => ['nullable', 'string', 'max:255'],
 
             'required_quantity' => ['nullable', 'numeric', 'min:0'],
             'unit_of_measurement' => ['nullable', 'string', 'max:100'],
@@ -38,6 +39,7 @@ class StoreTradeBuyerRequest extends FormRequest
             'trader_type.*' => ['string', 'max:100'],
             'trader_type_other' => ['nullable', 'string', 'max:255'],
             'company_website' => ['nullable', 'url', 'max:255'],
+            'company_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
 
             // Contact Information
             'contact_person_name' => ['nullable', 'string', 'max:255'],

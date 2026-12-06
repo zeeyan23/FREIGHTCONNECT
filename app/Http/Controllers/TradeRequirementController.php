@@ -10,6 +10,7 @@ use App\Models\TradeBuyer;
 use App\Models\TraderMemberAccount;
 use App\Http\Requests\StoreTradeSupplierRequest;
 use App\Http\Requests\StoreTradeBuyerRequest;
+use Illuminate\Support\Facades\Storage;
 
 class TradeRequirementController extends Controller
 {
@@ -115,6 +116,21 @@ class TradeRequirementController extends Controller
         // Email is verified only after server-side verification.
         $data['email_verified'] = true;
 
+        if ($isTradeMember) {
+
+            // Reuse the existing Trade Member company logo.
+            $data['company_logo'] = $member->company_logo;
+
+        } else {
+
+            // Store the logo uploaded by a non-Trade Member.
+            if ($request->hasFile('company_logo')) {
+                $data['company_logo'] = $request
+                    ->file('company_logo')
+                    ->store('trade-requirement-logos', 'local');
+            }
+        }
+
         /*
         |--------------------------------------------------------------------------
         | Save Buyer / Supplier Requirement
@@ -197,13 +213,19 @@ class TradeRequirementController extends Controller
             ->paginate(12)
             ->withQueryString();
 
+        $sidebarLogo = TradeBuyer::whereNotNull('company_logo')
+            ->latest()
+            ->value('company_logo');
+
+        
         $credential = Auth::guard('trade_member')->user();
 
         $currentMemberId = $credential?->trader_member_account_id;
 
         return view('marketplace.buyers', compact(
             'requirements',
-            'currentMemberId'
+            'currentMemberId',
+            'sidebarLogo'
         ));
     }
 
@@ -216,6 +238,10 @@ class TradeRequirementController extends Controller
             ->latest()
             ->paginate(12)
             ->withQueryString();
+        
+        $sidebarLogo = TradeBuyer::whereNotNull('company_logo')
+            ->latest()
+            ->value('company_logo');
 
         $credential = Auth::guard('trade_member')->user();
 
@@ -223,7 +249,8 @@ class TradeRequirementController extends Controller
 
         return view('marketplace.seller', compact(
             'requirements',
-            'currentMemberId'
+            'currentMemberId',
+            'sidebarLogo'
         ));
     }
 }

@@ -189,4 +189,22 @@ class TraderController extends Controller
                 'Trader application submitted successfully.'
             );
     }
+
+    public function companyLogo()
+    {
+        $credential = auth('trade_member')->user();
+
+        $trader = TraderMemberAccount::query()
+            ->where('id', $credential->trader_member_account_id)
+            ->whereRaw('LOWER(application_status) = ?', ['approved'])
+            ->firstOrFail();
+
+        abort_unless($trader->company_logo, 404);
+
+        $disk = \Illuminate\Support\Facades\Storage::disk('local');
+
+        abort_unless($disk->exists($trader->company_logo), 404);
+
+        return $disk->response($trader->company_logo);
+    }
 }

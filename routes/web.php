@@ -120,6 +120,10 @@ Route::prefix('marketplace')->name('marketplace.')->group(function () {
 
 });
 
+Route::get('/trade-member/company-logo', [TraderController::class, 'companyLogo'])
+    ->middleware('auth:trade_member')
+    ->name('trade-member.company-logo');
+    
 // POST METHODS
 
 Route::post('/request-membership/freight-forwarding', [
@@ -200,3 +204,11 @@ Route::get('/private-files/{path}', function (string $path) {
 
     return Storage::disk('local')->download($path);
 })->where('path', '.*')->middleware('auth')->name('private-files.download');
+
+Route::get('/company-logo/{filename}', function ($filename) {
+    $path = 'trade-requirement-logos/' . basename($filename);
+
+    abort_unless(Storage::disk('local')->exists($path), 404);
+
+    return response()->file(Storage::disk('local')->path($path));
+})->name('company.logo');

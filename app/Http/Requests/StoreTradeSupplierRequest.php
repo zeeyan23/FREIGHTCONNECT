@@ -21,10 +21,11 @@ class StoreTradeSupplierRequest extends FormRequest
             'looking_for' => ['required', 'array', 'min:1'],
             'looking_for.*' => [
                 'string',
-                'in:Seller,Exporter,Manufacturer,Distributor,Wholesaler,Other'
+                'in:Buyer,Importer,Distributor,Wholesaler,Retailer,Other'
             ],
+            'looking_for_other' => ['nullable', 'string', 'max:255'],
 
-            'required_quantity' => ['nullable', 'numeric', 'min:0'],
+            'available_quantity' => ['nullable', 'numeric', 'min:0'],
             'unit_of_measurement' => ['nullable', 'string', 'max:100'],
             'origin_country' => ['nullable', 'string', 'max:255'],
             'destination_country' => ['nullable', 'string', 'max:255'],
@@ -38,6 +39,7 @@ class StoreTradeSupplierRequest extends FormRequest
             'trader_type.*' => ['string', 'max:100'],
             'trader_type_other' => ['nullable', 'string', 'max:255'],
             'company_website' => ['nullable', 'url', 'max:255'],
+            'company_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
 
             // Contact Information
             'contact_person_name' => ['nullable', 'string', 'max:255'],

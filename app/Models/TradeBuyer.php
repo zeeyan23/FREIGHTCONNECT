@@ -14,6 +14,7 @@ class TradeBuyer extends Model
         'product_commodity',
         'product_specifications',
         'looking_for',
+        'looking_for_other',
         'required_quantity',
         'unit_of_measurement',
         'country_of_origin',
@@ -27,6 +28,7 @@ class TradeBuyer extends Model
         'trader_type',
         'trader_type_other',
         'company_website',
+        'company_logo',
 
         // Contact Information
         'contact_person_name',

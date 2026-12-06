@@ -337,6 +337,20 @@
                                 >
                             </div>
 
+                            @if ($tradeMember && $tradeMember->company_logo)
+                                <div class="mb-4 company-logo-preview">
+                                    <label class="form-label fw-semibold">Company Logo</label>
+
+                                    <div>
+                                        <img
+                                            src="{{ route('trade-member.company-logo') }}"
+                                            alt="Company Logo"
+                                            style="width: 120px; height: 120px; object-fit: contain; border: 1px solid #dee2e6; border-radius: 8px; padding: 8px;"
+                                        >
+                                    </div>
+                                </div>
+                            @endif
+
                             <!-- Country -->
                             <div class="col-md-6">
                                 <label for="country" class="form-label">
@@ -466,16 +480,7 @@
 
                                         @foreach($tradeMember->business_types as $type)
 
-                                            @if($type === 'Other')
-                                                <input type="text"
-                                                    class="form-control other-specify-input"
-                                                    name="trader_type_other"
-                                                    value="{{ old('trader_type_other', $tradeMember->business_type_other) }}"
-                                                    placeholder="Please specify"
-                                                    maxlength="255">
-
-                                            @else
-
+                                            @if(trim(strip_tags($type)) !== 'Other')
                                                 <label class="choice-option">
                                                     <input type="checkbox"
                                                         name="trader_type[]"
@@ -483,10 +488,18 @@
                                                         checked>
                                                     <span>{{ $type }}</span>
                                                 </label>
-
                                             @endif
 
                                         @endforeach
+
+                                        <div class="other-option-wrapper">
+
+                                            <input type="text"
+                                                class="form-control"
+                                                name="trader_type_other"
+                                                value="{{ $tradeMember->business_type_other }}"
+                                                placeholder="Please specify">
+                                        </div>
 
                                     </div>
                                 </div>
@@ -528,17 +541,35 @@
                                     placeholder="https://example.com"
                                 >
                             </div>
+
+                            <div class="col-md-6">
+                                <label for="company_logo">
+                                    Company Logo
+                                </label>
+
+                                <input
+                                    type="file"
+                                    class="form-control"
+                                    id="company_logo"
+                                    name="company_logo"
+                                    accept=".jpg,.jpeg,.png,.webp"
+                                >
+
+                                <p class="text-muted small">
+                                    Upload JPG, PNG or WEBP. Maximum size: 2 MB.
+                                </p>
+                            </div>
                             <!-- Country -->
                             <div class="col-md-6">
-                                <label for="company_country" class="form-label">
+                                <label for="country" class="form-label">
                                     Country <span>*</span>
                                 </label>
 
                                 <select
                                     class="form-control"
                                     placeholder="Enter country"
-                                    name="company_country"
-                                    id="company_country"
+                                    name="country"
+                                    id="country"
                                     required
                                 >
                                     <option value="" disabled selected>
