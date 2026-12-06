@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -16,7 +17,8 @@ return new class extends Migration
             $table->string('product_commodity');
             $table->text('product_specifications')->nullable();
 
-            $table->string('looking_for')->nullable();
+            $table->json('looking_for')->nullable();
+            $table->string('looking_for_other')->nullable();
 
             $table->decimal('required_quantity', 15, 3)->nullable();
             $table->string('unit_of_measurement')->nullable();
@@ -28,10 +30,12 @@ return new class extends Migration
 
             // Company Information
             $table->string('company_name')->nullable();
+            $table->string('company_logo')->nullable();
             $table->string('country')->nullable();
             $table->string('city')->nullable();
 
             $table->json('trader_type')->nullable();
+            $table->string('trader_type_other')->nullable();
 
             $table->string('company_website')->nullable();
 

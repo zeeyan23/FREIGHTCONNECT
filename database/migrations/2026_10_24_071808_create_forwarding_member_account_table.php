@@ -10,6 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('forwarding_member_account', function (Blueprint $table) {
+
             $table->id();
 
             // Company information
@@ -34,8 +35,10 @@ return new class extends Migration
 
             // Business operations
             $table->json('services')->nullable();
+            $table->longText('other_logistics_service')->nullable();
             $table->text('trade_lanes');
             $table->json('cargo_capabilities')->nullable();
+            $table->longText('other_cargo_service')->nullable();
             $table->text('markets_to_develop');
             $table->string('verification_type');
             $table->json('verification_documents')->nullable();
@@ -58,19 +61,14 @@ return new class extends Migration
             $table->string('reference_phone_full')->nullable();
             $table->string('reference_phone_dial_code')->nullable();
             $table->string('reference_relationship');
-            // $table->string('reference_relationship_duration');
-            // $table->date('reference_last_transaction_date')->nullable();
 
             // Declarations
-            $table->boolean('information_accuracy_confirmed')
-                ->default(false);
-            $table->boolean('verification_authorization_confirmed')
-                ->default(false);
+            $table->boolean('information_accuracy_confirmed')->default(false);
+            $table->boolean('verification_authorization_confirmed')->default(false);
 
             // Membership and application status
             $table->string('membership_status')->default('pending');
             $table->boolean('membership_terms_accepted')->default(false);
-
             $table->string('application_status')->default('pending');
 
             $table->timestamps();

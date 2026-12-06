@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use App\Models\TradeSupplier;
 use App\Models\TradeBuyer;
@@ -39,7 +38,7 @@ class TradeRequirementController extends Controller
     private function saveRequirement(
         FormRequest $request,
         string $modelClass
-    ): JsonResponse {
+    ) {
 
         // Validate submitted form data
         $validated = $request->validated();
@@ -139,18 +138,11 @@ class TradeRequirementController extends Controller
 
         $requirement = $modelClass::create($data);
 
-        return response()->json([
-            'success' => true,
-            'message' => $isTradeMember
-                ? 'Your requirement has been submitted successfully as a Trade Member.'
-                : 'Your requirement has been submitted successfully.',
-            'data' => [
-                'id' => $requirement->id,
-                'business_email' => $requirement->business_email,
-                'is_trade_member' => $requirement->is_trade_member,
-                'application_status' => 'pending',
-            ],
-        ], 201);
+        if ($modelClass === TradeBuyer::class) {
+            return redirect()->route('marketplace.buyers');
+        }
+
+        return redirect()->route('marketplace.seller');
     }
 
     /**
