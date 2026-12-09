@@ -309,6 +309,25 @@
    Results
 ================================ */
 
+#business-email-feedback {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+#business-email-feedback.text-success {
+    color: #198754 !important;
+}
+
+#business-email-feedback.text-danger {
+    color: #dc3545 !important;
+}
+
+#business-email-feedback.text-muted {
+    color: #6c757d !important;
+}
+
 .buyer-results-section {
     max-width: 1000px;
     margin: 0 auto;

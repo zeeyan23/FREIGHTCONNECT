@@ -1,5 +1,8 @@
 
-@props(['requirement'])
+@props([
+    'requirement',
+    'showActions' => true,
+])
 
 @php
     $productImage = $requirement->product_image
@@ -157,7 +160,7 @@
                 upon mutual agreement.
             </p>
         </div>
-
+        @if($showActions)
         <button type="button"
                 class="buyer-reply-button"
                 data-requirement-id="{{ $requirement->id }}">
@@ -165,7 +168,7 @@
             Reply to Enquiry
             <i class="fa-solid fa-arrow-right buyer-arrow"></i>
         </button>
-
+        @endif
     </div>
 
     {{-- Decorative FreightConnect Footer --}}

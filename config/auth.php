@@ -51,6 +51,10 @@ return [
             'driver' => 'session',
             'provider' => 'trade_member_credentials',
         ],
+        'marketplace' => [
+            'driver' => 'session',
+            'provider' => 'marketplace_users',
+        ],
     ],
 
     /*
@@ -83,6 +87,11 @@ return [
         'trade_member_credentials' => [
             'driver' => 'eloquent',
             'model' => App\Models\TradeMemberCredential::class,
+        ],
+
+        'marketplace_users' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\MarketplaceUser::class,
         ],
     ],
 

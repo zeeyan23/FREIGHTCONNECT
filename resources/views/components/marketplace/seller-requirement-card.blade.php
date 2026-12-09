@@ -1,5 +1,8 @@
 
-@props(['requirement'])
+@props([
+    'requirement',
+    'showActions' => true,
+])
 
 @php
     $reference = 'SR-' . str_pad($requirement->id, 4, '0', STR_PAD_LEFT);
@@ -175,6 +178,7 @@
             </p>
         </div>
 
+        @if($showActions)
         <button type="button"
                 class="seller-reply-button"
                 data-requirement-id="{{ $requirement->id }}">
@@ -184,6 +188,7 @@
             <i class="fa-solid fa-arrow-right seller-arrow"></i>
 
         </button>
+        @endif
 
     </div>
 

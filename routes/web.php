@@ -118,6 +118,13 @@ Route::prefix('marketplace')->name('marketplace.')->group(function () {
     Route::get('/seller', [TradeRequirementController::class, 'sellerMarketplace'])
         ->name('seller');
 
+    Route::get('/my-requirements', [
+            TradeRequirementController::class,
+            'myRequirements'
+        ])
+            ->middleware('auth:marketplace')
+            ->name('my-requirements');
+
 });
 
 Route::get('/trade-member/company-logo', [TraderController::class, 'companyLogo'])
@@ -184,6 +191,13 @@ Route::post('/trade-buyer/store', [
     'storeBuyer'
 ])->middleware('throttle:10,1')->name('trade-buyer.store');
 
+Route::post('/check-trade-member-email', [
+    TradeRequirementController::class,
+    'checkTradeMemberEmail'
+])
+    ->middleware('throttle:10,1')
+    ->name('guest.email.check-trade-member');
+
 Route::middleware('auth:freightconnect')->group(function () {
 
     Route::get('/dashboard', function () {
@@ -212,3 +226,4 @@ Route::get('/company-logo/{filename}', function ($filename) {
 
     return response()->file(Storage::disk('local')->path($path));
 })->name('company.logo');
+

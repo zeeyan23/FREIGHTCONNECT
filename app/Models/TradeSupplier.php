@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Models;
-
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -11,6 +10,7 @@ class TradeSupplier extends Model
 
     protected $fillable = [
         // Product Requirements
+        'marketplace_user_id',
         'product_commodity',
         'product_specifications',
         'looking_for',
@@ -71,6 +71,14 @@ class TradeSupplier extends Model
         return $this->belongsTo(
             TraderMemberAccount::class,
             'trader_member_account_id'
+        );
+    }
+
+    public function marketplaceUser(): BelongsTo
+    {
+        return $this->belongsTo(
+            MarketplaceUser::class,
+            'marketplace_user_id'
         );
     }
 }

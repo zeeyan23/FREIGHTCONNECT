@@ -492,14 +492,15 @@
 
                                         @endforeach
 
-                                        <div class="other-option-wrapper">
-
-                                            <input type="text"
-                                                class="form-control"
-                                                name="trader_type_other"
-                                                value="{{ $tradeMember->business_type_other }}"
-                                                placeholder="Please specify">
-                                        </div>
+                                        @if(!empty(trim($tradeMember->business_type_other ?? '')))
+                                            <div class="other-option-wrapper">
+                                                <input type="text"
+                                                    class="form-control"
+                                                    name="trader_type_other"
+                                                    value="{{ $tradeMember->business_type_other }}"
+                                                    placeholder="Please specify">
+                                            </div>
+                                        @endif
 
                                     </div>
                                 </div>
@@ -629,6 +630,15 @@
                                     placeholder="name@company.com"
                                     required
                                 >
+
+                                {{-- Email availability feedback --}}
+                                @if(!auth('trade_member')->check())
+                                    <small
+                                        id="business-email-feedback"
+                                        class="d-block mt-1"
+                                        aria-live="polite"
+                                    ></small>
+                                @endif
 
                                 @if(!auth('trade_member')->user()?->email_verified_at)
                                     <small class="text-muted membership-agreement-text">
@@ -826,6 +836,108 @@ document.addEventListener('DOMContentLoaded', function () {
             modalTrigger.remove();
 
         }, 2000);
+
+
+        const emailInput = document.getElementById('business_email');
+        const feedback = document.getElementById('business-email-feedback');
+
+        if (!emailInput || !feedback) {
+            console.log('Email input or feedback element not found.');
+            return;
+        }
+
+        let debounceTimer;
+        let requestController;
+
+        emailInput.addEventListener('input', function () {
+
+            clearTimeout(debounceTimer);
+
+            if (requestController) {
+                requestController.abort();
+            }
+
+            emailInput.dataset.tradeMemberRegistered = 'false';
+
+            feedback.textContent = '';
+            feedback.className = 'd-block mt-2 small';
+
+            const email = emailInput.value.trim();
+
+            if (!email || !emailInput.checkValidity()) {
+                return;
+            }
+
+            feedback.textContent = 'Checking email...';
+            feedback.classList.add('text-muted');
+
+            debounceTimer = setTimeout(async function () {
+
+                requestController = new AbortController();
+
+                try {
+
+                    const response = await fetch(
+                        "{{ route('guest.email.check-trade-member') }}",
+                        {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                            },
+                            body: JSON.stringify({ email: email }),
+                            signal: requestController.signal
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error('Email check failed.');
+                    }
+
+                    const result = await response.json();
+
+                    if (emailInput.value.trim().toLowerCase() !== email.toLowerCase()) {
+                        return;
+                    }
+
+                    feedback.className = 'd-block mt-2 small';
+
+                    if (result.registered) {
+
+                        emailInput.dataset.tradeMemberRegistered = 'true';
+
+                        feedback.textContent =
+                            'This email is already registered as a Trade Member. Please use the Trade Member login option.';
+
+                        feedback.classList.add('text-danger');
+
+                    } else {
+
+                        feedback.textContent =
+                            'Email is available for non-member registration.';
+
+                        feedback.classList.add('text-success');
+
+                    }
+
+                } catch (error) {
+
+                    if (error.name !== 'AbortError') {
+
+                        console.error('Email check error:', error);
+
+                        feedback.textContent =
+                            'Unable to verify this email right now. Please try again.';
+
+                        feedback.className = 'd-block mt-2 small text-danger';
+                    }
+
+                }
+
+            }, 500);
+
+        });
     @endguest
 
     const guestOption = document.querySelector(
@@ -1006,6 +1118,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // OTP sending functionality will go here.
     });
+
+    
 
 });
 </script>
