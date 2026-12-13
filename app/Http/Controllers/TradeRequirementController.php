@@ -42,7 +42,7 @@ class TradeRequirementController extends Controller
     
 
     
-    private function getMarketplaceSidebarLogo(): ?string
+    public function getMarketplaceSidebarLogo(): ?string
         {
             $marketplaceUser = Auth::guard('marketplace')->user();
 

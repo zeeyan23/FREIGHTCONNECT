@@ -12,6 +12,7 @@ use App\Http\Controllers\FreightConnectAuthController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\TradeRequirementController;
 use App\Models\News;
+use App\Http\Controllers\MarketplaceConversationController;
 
 Route::get('/', function () {
     $countries = include base_path('vendor/umpirsky/country-list/data/en/country.php');
@@ -124,6 +125,36 @@ Route::prefix('marketplace')->name('marketplace.')->group(function () {
         ])
             ->middleware('auth:marketplace')
             ->name('my-requirements');
+
+        /*
+    |--------------------------------------------------------------------------
+    | Marketplace Chat
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('auth:marketplace')->group(function () {
+
+        // Start a new conversation or reopen an existing one.
+        Route::post(
+            '/conversations/{type}/{requirementId}',
+            [MarketplaceConversationController::class, 'store']
+        )
+            ->where([
+                'type' => 'buyer|seller',
+                'requirementId' => '[0-9]+',
+            ])
+            ->middleware('throttle:20,1')
+            ->name('chat.start');
+
+        // Display an individual conversation.
+        Route::get(
+            '/conversations/{conversation}',
+            [MarketplaceConversationController::class, 'show']
+        )
+            ->whereNumber('conversation')
+            ->name('chat.show');
+
+    });
 
 });
 

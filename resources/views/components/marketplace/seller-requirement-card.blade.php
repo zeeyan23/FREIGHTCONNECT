@@ -178,15 +178,21 @@
         </div>
 
         @if($showActions)
-        <button type="button"
-                class="seller-reply-button"
-                data-requirement-id="{{ $requirement->id }}">
+        <form
+            action="{{ route('marketplace.chat.start', [
+                'type' => 'seller',
+                'requirementId' => $requirement->id,
+            ]) }}"
+            method="POST"
+        >
+            @csrf
 
-            <i class="fa-solid fa-reply"></i>
-            Reply to Enquiry
-            <i class="fa-solid fa-arrow-right seller-arrow"></i>
-
-        </button>
+            <button type="submit" class="seller-reply-button">
+                <i class="fa-solid fa-reply"></i>
+                Reply to Enquiry
+                <i class="fa-solid fa-arrow-right seller-arrow"></i>
+            </button>
+        </form>
         @endif
 
     </div>

@@ -1,0 +1,755 @@
+
+@extends('layouts.marketplace')
+
+@section('title', 'Conversation')
+
+@push('styles')
+<style>
+
+/* =========================================
+   CHAT PAGE LAYOUT
+========================================= */
+
+.chat-page,
+.chat-page * {
+    box-sizing: border-box;
+}
+
+.chat-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 290px);
+    gap: 20px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 650px;
+    color: #1e293b;
+}
+
+.chat-main,
+.chat-info {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.chat-main {
+    width: 100%;
+    overflow: hidden;
+}
+
+.chat-info {
+    width: 100%;
+    height: fit-content;
+    padding: 20px;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   CHAT HEADER
+========================================= */
+
+.chat-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+}
+
+.chat-header > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.chat-header h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
+}
+
+.chat-header p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+.chat-status {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #f1f5f9;
+    color: #475569;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+/* =========================================
+   MESSAGES
+========================================= */
+
+.chat-messages {
+    padding: 24px;
+    min-height: 420px;
+    max-height: 560px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #f8fafc;
+    width: 100%;
+    min-width: 0;
+}
+
+.chat-message {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+    width: fit-content;
+    max-width: 75%;
+    min-width: 0;
+}
+
+.chat-message.mine {
+    margin-left: auto;
+    align-items: flex-end;
+}
+
+.chat-message.theirs {
+    margin-right: auto;
+    align-items: flex-start;
+}
+
+.message-sender {
+    font-size: 11px;
+    color: #64748b;
+    margin-bottom: 5px;
+}
+
+.message-bubble {
+    max-width: 100%;
+    min-width: 0;
+    padding: 11px 15px;
+    border-radius: 13px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+}
+
+.mine .message-bubble {
+    background: #eaf2ff;
+    border-color: #d5e5ff;
+}
+
+.message-time {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 5px;
+}
+
+/* =========================================
+   ATTACHMENTS
+========================================= */
+
+.message-attachment {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    margin-top: 8px;
+    max-width: 100%;
+    min-width: 0;
+    background: rgba(255,255,255,.8);
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.message-attachment i {
+    flex-shrink: 0;
+    font-size: 20px;
+    color: #2563eb;
+}
+
+.message-attachment span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   MESSAGE COMPOSER
+========================================= */
+
+.chat-composer {
+    padding: 16px 20px;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.chat-composer textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 75px;
+    resize: vertical;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 12px;
+    font-size: 14px;
+    outline: none;
+}
+
+.chat-composer textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+}
+
+.composer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.attachment-input {
+    display: none;
+}
+
+.attach-button {
+    cursor: pointer;
+    color: #475569;
+    font-size: 13px;
+}
+
+.send-button {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 18px;
+    color: #fff;
+    background: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =========================================
+   REQUIREMENT INFORMATION
+========================================= */
+
+.chat-info h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    overflow-wrap: anywhere;
+}
+
+.requirement-type {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.requirement-product {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+.requirement-detail {
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+    min-width: 0;
+}
+
+.requirement-detail small {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 3px;
+}
+
+.requirement-detail strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* =========================================
+   COMPANY INFORMATION
+========================================= */
+
+.company-section {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+    min-width: 0;
+}
+
+.requirement-company-logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+/* =========================================
+   DEAL ACTIONS
+========================================= */
+
+.deal-actions {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.deal-actions p {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.deal-actions button {
+    width: 100%;
+    max-width: 100%;
+    padding: 9px;
+    border-radius: 7px;
+    margin-top: 7px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.deal-accept {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+}
+
+.deal-reject {
+    background: #fff;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.deal-cancel {
+    background: #fff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+/* =========================================
+   EMPTY MESSAGES
+========================================= */
+
+.empty-messages {
+    text-align: center;
+    padding: 100px 20px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1100px) {
+    .chat-page {
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 15px;
+    }
+
+    .chat-messages {
+        padding: 18px;
+    }
+}
+
+/* =========================================
+   MOBILE / TABLET STACKING
+========================================= */
+
+@media (max-width: 992px) {
+    .chat-page {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+
+    .chat-info {
+        order: -1;
+    }
+
+    .chat-main,
+    .chat-info {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 576px) {
+    .chat-page {
+        gap: 12px;
+    }
+
+    .chat-messages {
+        padding: 15px;
+        min-height: 350px;
+    }
+
+    .chat-message {
+        max-width: 90%;
+    }
+
+    .chat-header {
+        padding: 15px;
+    }
+
+    .chat-info {
+        padding: 16px;
+    }
+
+    .chat-composer {
+        padding: 14px;
+    }
+
+    .composer-actions {
+        align-items: flex-start;
+    }
+
+    .send-button {
+        padding: 9px 14px;
+    }
+
+    .empty-messages {
+        padding: 70px 15px;
+    }
+}
+
+</style>
+@endpush
+
+@section('content')
+
+@php
+    $isOwner = (int) auth('marketplace')->id() === (int) $conversation->owner_id;
+
+    $otherParticipant = $isOwner
+        ? $conversation->initiator
+        : $conversation->owner;
+
+    $isBuyerRequirement = $conversation->requirement_type === 'buyer';
+
+    $quantity = $isBuyerRequirement
+        ? $requirement->required_quantity
+        : $requirement->available_quantity;
+
+    $firstCountry = $isBuyerRequirement
+        ? $requirement->country_of_origin
+        : $requirement->origin_country;
+
+    $secondCountry = $isBuyerRequirement
+        ? $requirement->country_of_supply
+        : $requirement->destination_country;
+
+    $otherFields = $isBuyerRequirement
+        ? $requirement->looking_for
+        : $requirement->looking_for;
+
+    $logoUrl = $requirement->company_logo
+        ? route('company.logo', ['filename' => basename($requirement->company_logo)])
+        : null;
+@endphp
+
+<div class="chat-page">
+
+    {{-- Main Conversation --}}
+    <section class="chat-main">
+
+        <div class="chat-header">
+            <div>
+                <h2>{{ $otherCompanyName ?? 'Marketplace User' }}</h2>
+                <p>
+                    {{ ucfirst($conversation->requirement_type) }} requirement conversation
+                </p>
+            </div>
+
+            <span class="chat-status">
+                {{ $conversation->deal_status }}
+            </span>
+        </div>
+
+        {{-- Messages --}}
+        <div class="chat-messages" id="chatMessages">
+
+            @forelse($conversation->messages as $message)
+
+                @php
+                    $isMine = (int) $message->sender_id === (int) auth('marketplace')->id();
+                @endphp
+
+                <div class="chat-message {{ $isMine ? 'mine' : 'theirs' }}">
+
+                    <span class="message-sender">
+                        {{ $isMine ? 'You' : ($message->sender?->name ?? 'Marketplace User') }}
+                    </span>
+
+                    <div class="message-bubble">
+
+                        @if($message->message)
+                            {{ $message->message }}
+                        @endif
+
+                        @foreach($message->attachments as $attachment)
+                            <div class="message-attachment">
+                                <i class="fa-solid fa-paperclip"></i>
+                                <span>{{ $attachment->original_name }}</span>
+                            </div>
+                        @endforeach
+
+                    </div>
+
+                    <span class="message-time">
+                        {{ $message->created_at->format('d M Y, h:i A') }}
+                    </span>
+
+                </div>
+
+            @empty
+
+                <div class="empty-messages">
+                    <i class="fa-regular fa-comments fa-2x mb-3"></i>
+                    <p>No messages yet. Start the conversation.</p>
+                </div>
+
+            @endforelse
+
+        </div>
+
+        {{-- Message Composer: UI only for now --}}
+        <div class="chat-composer">
+
+            <textarea
+                placeholder="Write your message..."
+                disabled
+            ></textarea>
+
+            <div class="composer-actions">
+
+                <label class="attach-button">
+                    <i class="fa-solid fa-paperclip"></i>
+                    Attach files
+                    <input
+                        type="file"
+                        class="attachment-input"
+                        multiple
+                        disabled
+                    >
+                </label>
+
+                <button type="button" class="send-button" disabled>
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Send
+                </button>
+
+            </div>
+
+            <small class="text-muted d-block mt-2">
+                Message sending and file uploads will be enabled in the next step.
+            </small>
+
+        </div>
+
+    </section>
+
+
+    {{-- Requirement Information --}}
+    <aside class="chat-info">
+
+        <h3>Enquiry Details</h3>
+
+        <span class="requirement-type">
+            {{ $isBuyerRequirement ? 'Buyer Requirement' : 'Seller Requirement' }}
+        </span>
+
+        <div class="requirement-product">
+            {{ $requirement->product_commodity }}
+        </div>
+
+        <div class="requirement-detail">
+            <small>Specifications</small>
+            <strong>
+                {{ $requirement->product_specifications ?: 'Not specified' }}
+            </strong>
+        </div>
+
+        @if($otherFields)
+            <div class="requirement-detail">
+                <small>Looking For</small>
+                <strong>
+                    {{ is_array($otherFields) ? implode(', ', $otherFields) : $otherFields }}
+                </strong>
+            </div>
+        @endif
+
+        <div class="requirement-detail">
+            <small>{{ $isBuyerRequirement ? 'Required Quantity' : 'Available Quantity' }}</small>
+            <strong>
+                {{ $quantity ?: 'Not specified' }}
+                {{ $requirement->unit_of_measurement }}
+            </strong>
+        </div>
+
+        <div class="requirement-detail">
+            <small>{{ $isBuyerRequirement ? 'Country of Origin' : 'Origin Country' }}</small>
+            <strong>{{ $firstCountry ?: 'Not specified' }}</strong>
+        </div>
+
+        <div class="requirement-detail">
+            <small>{{ $isBuyerRequirement ? 'Country of Supply' : 'Destination Country' }}</small>
+            <strong>{{ $secondCountry ?: 'Not specified' }}</strong>
+        </div>
+
+        @if($requirement->additional_requirements)
+            <div class="requirement-detail">
+                <small>Additional Requirements</small>
+                <strong>{{ $requirement->additional_requirements }}</strong>
+            </div>
+        @endif
+
+
+        {{-- Company Information --}}
+        @if($canViewCompanyDetails)
+
+            <div class="company-section">
+
+                <h3>Company Information</h3>
+
+                @if($logoUrl)
+                    <img
+                        src="{{ $logoUrl }}"
+                        alt="Company Logo"
+                        class="requirement-company-logo"
+                    >
+                @endif
+
+                <div class="requirement-detail">
+                    <small>Company Name</small>
+                    <strong>{{ $requirement->company_name ?: 'Not provided' }}</strong>
+                </div>
+
+                <div class="requirement-detail">
+                    <small>Contact Person</small>
+                    <strong>{{ $requirement->contact_person_name ?: 'Not provided' }}</strong>
+                </div>
+
+                <div class="requirement-detail">
+                    <small>Location</small>
+                    <strong>
+                        {{ collect([$requirement->city, $requirement->country])->filter()->implode(', ') ?: 'Not provided' }}
+                    </strong>
+                </div>
+
+                @if($requirement->company_website)
+                    <div class="requirement-detail">
+                        <small>Website</small>
+                        <strong>
+                            <a href="{{ $requirement->company_website }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Visit Website
+                            </a>
+                        </strong>
+                    </div>
+                @endif
+
+            </div>
+
+        @endif
+
+
+        {{-- Deal Actions: Owner only --}}
+        @if($isOwner)
+
+            <div class="deal-actions">
+
+                <h3>Deal Actions</h3>
+
+                @if($conversation->deal_status === 'pending')
+
+                    <p>Review this enquiry and respond to the proposed deal.</p>
+
+                    <button type="button" class="deal-accept" disabled>
+                        Accept Deal
+                    </button>
+
+                    <button type="button" class="deal-reject" disabled>
+                        Reject Deal
+                    </button>
+
+                @elseif($conversation->deal_status === 'accepted')
+
+                    <p>You have accepted this deal.</p>
+
+                    <button type="button" class="deal-cancel" disabled>
+                        Cancel Deal
+                    </button>
+
+                @elseif($conversation->deal_status === 'rejected')
+
+                    <p>This deal has been rejected.</p>
+
+                @elseif($conversation->deal_status === 'cancelled')
+
+                    <p>This deal has been cancelled.</p>
+
+                @endif
+
+                <small class="text-muted d-block mt-2">
+                    Deal actions will be connected to the backend shortly.
+                </small>
+
+            </div>
+
+        @endif
+
+    </aside>
+
+</div>
+
+@endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const chatMessages = document.getElementById('chatMessages');
+
+        if (chatMessages) {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    });
+</script>
+@endpush
