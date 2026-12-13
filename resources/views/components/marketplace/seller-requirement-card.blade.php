@@ -43,10 +43,9 @@
 
         @if ($requirement->company_logo)
             <img
-                src="{{ url('/company-logo/' . basename($requirement->company_logo)) }}"
-                alt="{{ $requirement->company_name }} logo"
-                class="seller-company-logo"
-            >
+                src="{{ route('company.logo', ['filename' => basename($requirement->company_logo)]) }}"
+                alt="Company Logo"
+                class="seller-company-logo">
         @else
             <div class="company-logo-placeholder">
                 <i class="fa-solid fa-building"></i>

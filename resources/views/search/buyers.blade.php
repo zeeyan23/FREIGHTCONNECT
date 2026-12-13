@@ -648,6 +648,12 @@
                                         </a>
                                     </small>
                                 @endif
+
+                                @error('business_email')
+                                    <small class="text-danger d-block mt-1">
+                                        {{ $message }}
+                                    </small>
+                                @enderror
                             </div>
 
                             <!-- Phone Number -->

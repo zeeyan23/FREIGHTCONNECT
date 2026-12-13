@@ -37,40 +37,43 @@
                 <img
                     id="marketplaceCompanyLogo"
                     src="{{ $sidebarLogo
-                        ? url('/company-logo/' . basename($sidebarLogo))
+                        ? route('company.logo', ['filename' => basename($sidebarLogo)])
                         : asset('images/logos/1.svg') }}"
                     alt="Company Logo">
             </a>
         </div>
 
         <!-- Navigation -->
+        
+        <!-- Navigation -->
         <div class="sidebar-heading">Marketplace</div>
 
-        <nav>
-
-            @if(request()->routeIs('marketplace.buyers'))
+            <nav>
+                <a href="{{ route('marketplace.my-requirements') }}"
+                class="sidebar-link {{ request()->routeIs('marketplace.my-requirements') ? 'active' : '' }}">
+                    <span class="sidebar-icon">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </span>
+                    <span>My Requirements</span>
+                </a>
 
                 <a href="{{ route('marketplace.buyers') }}"
-                   class="sidebar-link active">
+                class="sidebar-link {{ request()->routeIs('marketplace.buyers') ? 'active' : '' }}">
                     <span class="sidebar-icon">
                         <i class="fa-solid fa-cart-shopping"></i>
                     </span>
-                    <span>Buyer Requirements</span>
+                    <span>Other Buyers' Requirements</span>
                 </a>
 
-            @elseif(request()->routeIs('marketplace.seller'))
-
                 <a href="{{ route('marketplace.seller') }}"
-                   class="sidebar-link active">
+                class="sidebar-link {{ request()->routeIs('marketplace.seller') ? 'active' : '' }}">
                     <span class="sidebar-icon">
                         <i class="fa-solid fa-boxes-stacked"></i>
                     </span>
-                    <span>Seller Requirements</span>
+                    <span>Other Sellers' Requirements</span>
                 </a>
+            </nav>
 
-            @endif
-
-        </nav>
 
         <!-- Back to website -->
         <div class="sidebar-bottom">

@@ -5,103 +5,157 @@
 
 @section('content')
 
+@php
+    $activeTab = request('tab', 'buyer') === 'seller' ? 'seller' : 'buyer';
+@endphp
+
 <div class="container-fluid">
 
-    {{-- Page Header --}}
     <div class="mb-4">
         <h2>My Requirements</h2>
         <p class="text-muted">
-            Manage the buyer and seller requirements you have submitted.
+            Manage your submitted buyer and seller requirements.
         </p>
     </div>
 
-    {{-- Buyer Requirements --}}
-    <section class="mb-5">
+    {{-- Requirement Tabs --}}
+    <ul class="nav nav-tabs mb-4" id="requirementTabs" role="tablist">
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4>Buyer Requirements</h4>
-            <span class="text-muted">
-                {{ $buyerRequirements->total() }} Requirements
-            </span>
+        <li class="nav-item" role="presentation">
+            <button
+                class="nav-link {{ $activeTab === 'buyer' ? 'active' : '' }}"
+                id="buyer-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#buyer-requirements"
+                type="button"
+                role="tab"
+                aria-controls="buyer-requirements"
+                aria-selected="{{ $activeTab === 'buyer' ? 'true' : 'false' }}">
+
+                <i class="fa-solid fa-cart-shopping me-2"></i>
+                Buyer Requirements
+                <span class="badge bg-secondary ms-1">
+                    {{ $buyerRequirements->total() }}
+                </span>
+            </button>
+        </li>
+
+        <li class="nav-item" role="presentation">
+            <button
+                class="nav-link {{ $activeTab === 'seller' ? 'active' : '' }}"
+                id="seller-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#seller-requirements"
+                type="button"
+                role="tab"
+                aria-controls="seller-requirements"
+                aria-selected="{{ $activeTab === 'seller' ? 'true' : 'false' }}">
+
+                <i class="fa-solid fa-boxes-stacked me-2"></i>
+                Seller Requirements
+                <span class="badge bg-secondary ms-1">
+                    {{ $sellerRequirements->total() }}
+                </span>
+            </button>
+        </li>
+
+    </ul>
+
+    <div class="tab-content" id="requirementTabsContent">
+
+        {{-- Buyer Requirements --}}
+        <div
+            class="tab-pane fade {{ $activeTab === 'buyer' ? 'show active' : '' }}"
+            id="buyer-requirements"
+            role="tabpanel"
+            aria-labelledby="buyer-tab">
+
+            @if($buyerRequirements->count())
+
+                <div class="row row-cols-1 row-cols-lg-2 g-4">
+
+                    @foreach($buyerRequirements as $requirement)
+                        <div class="col">
+                            <x-marketplace.buyer-requirement-card
+                                :requirement="$requirement"
+                                :show-actions="false"
+                            />
+                        </div>
+                    @endforeach
+
+                </div>
+
+                <div class="mt-4">
+                    {{ $buyerRequirements->appends(['tab' => 'buyer'])->links() }}
+                </div>
+
+            @else
+
+                <div class="text-center p-5 border rounded bg-white">
+                    <i class="fa-solid fa-cart-shopping fa-2x text-muted mb-3"></i>
+
+                    <h5>No Buyer Requirements Yet</h5>
+
+                    <p class="text-muted">
+                        You haven't submitted any buyer requirements.
+                    </p>
+
+                    <a href="{{ route('search.buyers') }}" class="btn btn-primary">
+                        Submit Buyer Requirement
+                    </a>
+                </div>
+
+            @endif
+
         </div>
 
-        @if($buyerRequirements->count())
+        {{-- Seller Requirements --}}
+        <div
+            class="tab-pane fade {{ $activeTab === 'seller' ? 'show active' : '' }}"
+            id="seller-requirements"
+            role="tabpanel"
+            aria-labelledby="seller-tab">
 
-            <div class="buyer-marketplace-grid">
+            @if($sellerRequirements->count())
 
-                @foreach($buyerRequirements as $requirement)
-                    <x-marketplace.buyer-requirement-card
-                        :requirement="$requirement"
-                        :show-actions="false"
-                    />
-                @endforeach
+                <div class="row row-cols-1 row-cols-lg-2 g-4">
 
-            </div>
+                    @foreach($sellerRequirements as $requirement)
+                        <div class="col">
+                            <x-marketplace.seller-requirement-card
+                                :requirement="$requirement"
+                                :show-actions="false"
+                            />
+                        </div>
+                    @endforeach
 
-            <div class="mt-4">
-                {{ $buyerRequirements->links() }}
-            </div>
+                </div>
 
-        @else
+                <div class="mt-4">
+                    {{ $sellerRequirements->appends(['tab' => 'seller'])->links() }}
+                </div>
 
-            <div class="text-center p-5 border rounded">
-                <h5>No Buyer Requirements Yet</h5>
-                <p class="text-muted">
-                    You haven't submitted any buyer requirements.
-                </p>
-                <a href="{{ route('search.buyers') }}" class="btn btn-primary">
-                    Submit Buyer Requirement
-                </a>
-            </div>
+            @else
 
-        @endif
+                <div class="text-center p-5 border rounded bg-white">
+                    <i class="fa-solid fa-boxes-stacked fa-2x text-muted mb-3"></i>
 
-    </section>
+                    <h5>No Seller Requirements Yet</h5>
 
-    <hr class="my-5">
+                    <p class="text-muted">
+                        You haven't submitted any seller requirements.
+                    </p>
 
-    {{-- Seller Requirements --}}
-    <section class="mb-5">
+                    <a href="{{ route('search.suppliers') }}" class="btn btn-primary">
+                        Submit Seller Requirement
+                    </a>
+                </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4>Seller Requirements</h4>
-            <span class="text-muted">
-                {{ $sellerRequirements->total() }} Requirements
-            </span>
+            @endif
+
         </div>
 
-        @if($sellerRequirements->count())
-
-            <div class="seller-marketplace-grid">
-
-                @foreach($sellerRequirements as $requirement)
-                    <x-marketplace.seller-requirement-card
-                        :requirement="$requirement"
-                        :show-actions="false"
-                    />
-                @endforeach
-
-            </div>
-
-            <div class="mt-4">
-                {{ $sellerRequirements->links() }}
-            </div>
-
-        @else
-
-            <div class="text-center p-5 border rounded">
-                <h5>No Seller Requirements Yet</h5>
-                <p class="text-muted">
-                    You haven't submitted any seller requirements.
-                </p>
-                <a href="{{ route('search.suppliers') }}" class="btn btn-primary">
-                    Submit Seller Requirement
-                </a>
-            </div>
-
-        @endif
-
-    </section>
+    </div>
 
 </div>
 

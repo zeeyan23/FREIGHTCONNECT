@@ -40,6 +40,27 @@ class TradeRequirementController extends Controller
      * Common method for saving Buyer and Supplier requirements
      */
     
+
+    
+    private function getMarketplaceSidebarLogo(): ?string
+        {
+            $marketplaceUser = Auth::guard('marketplace')->user();
+
+            if (!$marketplaceUser) {
+                return null;
+            }
+
+            return $marketplaceUser->buyerRequirements()
+                ->whereNotNull('company_logo')
+                ->latest()
+                ->value('company_logo')
+                ?? $marketplaceUser->sellerRequirements()
+                    ->whereNotNull('company_logo')
+                    ->latest()
+                    ->value('company_logo')
+                ?? $marketplaceUser->tradeMemberAccount?->company_logo;
+        }
+
     private function saveRequirement(
         FormRequest $request,
         string $modelClass
@@ -70,16 +91,27 @@ class TradeRequirementController extends Controller
                 ->first();
 
             if (!$member) {
-                return response()->json([
-                    'message' => 'Unable to verify your Trade Member account. Please log in again.',
-                ], 401);
+                // return response()->json([
+                //     'message' => 'Unable to verify your Trade Member account. Please log in again.',
+                // ], 401);
+                return back()
+                    ->withErrors([
+                        'business_email' => 'Unable to verify your Trade Member account. Please log in again.',
+                    ])
+                    ->withInput();
             }
 
             // Ensure submitted email matches registered business email
             if (strtolower(trim($member->business_email)) !== $email) {
-                return response()->json([
-                    'message' => 'Please use your registered Trade Member business email.',
-                ], 422);
+                // return response()->json([
+                //     'message' => 'Please use your registered Trade Member business email.',
+                // ], 422);
+
+                return back()
+                    ->withErrors([
+                        'business_email' => 'Please use your registered Trade Member business email.',
+                    ])
+                    ->withInput();
             }
 
             $isTradeMember = true;
@@ -98,18 +130,30 @@ class TradeRequirementController extends Controller
                 ->exists();
 
             if ($existingTradeMember) {
-                return response()->json([
-                    'message' => 'This email is already registered as a Trade Member. Please log in using your Trade Member account.',
-                ], 422);
+                // return response()->json([
+                //     'message' => 'This email is already registered as a Trade Member. Please log in using your Trade Member account.',
+                // ], 422);
+
+                return back()
+                    ->withErrors([
+                        'business_email' => 'This email is already registered as a Trade Member. Please log in using your Trade Member account.',
+                    ])
+                    ->withInput();
             }
 
             // Guest email must match the verified session email
             $verifiedEmail = $request->session()->get('guest_verified_email');
 
             if (!$verifiedEmail || strtolower(trim($verifiedEmail)) !== $email) {
-                return response()->json([
-                    'message' => 'Please verify your business email before submitting the form.',
-                ], 422);
+                // return response()->json([
+                //     'message' => 'Please verify your business email before submitting the form.',
+                // ], 422);
+
+                return back()
+                    ->withErrors([
+                        'business_email' => 'Please verify your business email before submitting the form.',
+                    ])
+                    ->withInput();
             }
         }
 
@@ -127,16 +171,37 @@ class TradeRequirementController extends Controller
         $data['email_verified'] = true;
 
         // Handle company logo
+        
+        // Track only newly uploaded non-member logos for cleanup
+        $uploadedLogoPath = null;
+
+        // Handle company logo
         if ($isTradeMember) {
 
+            // Keep the existing Trade Member logo path
             $data['company_logo'] = $member->company_logo;
 
         } elseif ($request->hasFile('company_logo')) {
 
-            $data['company_logo'] = $request
+            // Determine the correct folder based on requirement type
+            if ($modelClass === TradeBuyer::class) {
+                $logoDirectory = 'trader-requirements/buyer-company-logos';
+            } elseif ($modelClass === TradeSupplier::class) {
+                $logoDirectory = 'trader-requirements/seller-company-logos';
+            } else {
+                throw new \InvalidArgumentException(
+                    'Unsupported requirement model.'
+                );
+            }
+
+            // Store the uploaded non-member company logo
+            $uploadedLogoPath = $request
                 ->file('company_logo')
-                ->store('trade-requirement-logos', 'local');
+                ->store($logoDirectory, 'local');
+
+            $data['company_logo'] = $uploadedLogoPath;
         }
+
 
         /*
         |--------------------------------------------------------------------------
@@ -219,12 +284,8 @@ class TradeRequirementController extends Controller
 
         } catch (\Throwable $e) {
 
-            // Remove uploaded logo if database operation fails
-            if (
-                !empty($data['company_logo']) &&
-                !$isTradeMember
-            ) {
-                Storage::disk('local')->delete($data['company_logo']);
+            if ($uploadedLogoPath) {
+                Storage::disk('local')->delete($uploadedLogoPath);
             }
 
             throw $e;
@@ -341,19 +402,35 @@ class TradeRequirementController extends Controller
      */
     public function buyerMarketplace()
     {
-        $requirements = TradeBuyer::query()
-            ->latest()
+        $marketplaceUser = Auth::guard('marketplace')->user();
+        $credential = Auth::guard('trade_member')->user();
+
+        $currentMemberId = $credential?->trader_member_account_id
+            ?? $marketplaceUser?->trader_member_account_id;
+
+        $query = TradeBuyer::query();
+
+        // Exclude requirements created by the logged-in Marketplace User
+        if ($marketplaceUser) {
+            $query->where(function ($q) use ($marketplaceUser) {
+                $q->whereNull('marketplace_user_id')
+                    ->orWhere('marketplace_user_id', '!=', $marketplaceUser->id);
+            });
+        }
+
+        // Exclude requirements created by the logged-in Trade Member
+        if ($currentMemberId) {
+            $query->where(function ($q) use ($currentMemberId) {
+                $q->whereNull('trader_member_account_id')
+                    ->orWhere('trader_member_account_id', '!=', $currentMemberId);
+            });
+        }
+
+        $requirements = $query->latest()
             ->paginate(12)
             ->withQueryString();
 
-        $sidebarLogo = TradeBuyer::whereNotNull('company_logo')
-            ->latest()
-            ->value('company_logo');
-
-        
-        $credential = Auth::guard('trade_member')->user();
-
-        $currentMemberId = $credential?->trader_member_account_id;
+        $sidebarLogo = $this->getMarketplaceSidebarLogo();
 
         return view('marketplace.buyers', compact(
             'requirements',
@@ -367,18 +444,35 @@ class TradeRequirementController extends Controller
      */
     public function sellerMarketplace()
     {
-        $requirements = TradeSupplier::query()
-            ->latest()
-            ->paginate(12)
-            ->withQueryString();
-        
-        $sidebarLogo = TradeBuyer::whereNotNull('company_logo')
-            ->latest()
-            ->value('company_logo');
-
+        $marketplaceUser = Auth::guard('marketplace')->user();
         $credential = Auth::guard('trade_member')->user();
 
-        $currentMemberId = $credential?->trader_member_account_id;
+        $currentMemberId = $credential?->trader_member_account_id
+            ?? $marketplaceUser?->trader_member_account_id;
+
+        $query = TradeSupplier::query();
+
+        // Exclude requirements created by the logged-in Marketplace User
+        if ($marketplaceUser) {
+            $query->where(function ($q) use ($marketplaceUser) {
+                $q->whereNull('marketplace_user_id')
+                    ->orWhere('marketplace_user_id', '!=', $marketplaceUser->id);
+            });
+        }
+
+        // Exclude requirements created by the logged-in Trade Member
+        if ($currentMemberId) {
+            $query->where(function ($q) use ($currentMemberId) {
+                $q->whereNull('trader_member_account_id')
+                    ->orWhere('trader_member_account_id', '!=', $currentMemberId);
+            });
+        }
+
+        $requirements = $query->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        $sidebarLogo = $this->getMarketplaceSidebarLogo();
 
         return view('marketplace.seller', compact(
             'requirements',

@@ -220,10 +220,31 @@ Route::get('/private-files/{path}', function (string $path) {
 })->where('path', '.*')->middleware('auth')->name('private-files.download');
 
 Route::get('/company-logo/{filename}', function ($filename) {
-    $path = 'trade-requirement-logos/' . basename($filename);
 
-    abort_unless(Storage::disk('local')->exists($path), 404);
+    $filename = basename($filename);
 
-    return response()->file(Storage::disk('local')->path($path));
+    abort_if($filename === '', 404);
+
+    $disk = Storage::disk('local');
+
+    $possiblePaths = [
+        'trader-requirements/buyer-company-logos/' . $filename,
+        'trader-requirements/seller-company-logos/' . $filename,
+
+        // Existing Trade Member logos
+        'trader-logos/' . $filename,
+
+        // Temporary backward compatibility
+        'trade-requirement-logos/' . $filename,
+    ];
+
+    foreach ($possiblePaths as $path) {
+        if ($disk->exists($path)) {
+            return $disk->response($path);
+        }
+    }
+
+    abort(404);
+
 })->name('company.logo');
 

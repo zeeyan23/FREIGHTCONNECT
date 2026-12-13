@@ -88,10 +88,10 @@
         padding: 7px;
     }
 
-    .seller-company-logo svg {
+    /* .seller-company-logo svg {
         width: 100%;
         height: 100%;
-    }
+    } */
 
     .seller-company-details {
         flex: 1;

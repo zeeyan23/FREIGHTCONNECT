@@ -4,6 +4,7 @@
     'showActions' => true,
 ])
 
+
 @php
     $productImage = $requirement->product_image
         ? (str_starts_with($requirement->product_image, 'http')
@@ -12,7 +13,18 @@
         : null;
 
     $reference = 'PR-' . str_pad($requirement->id, 4, '0', STR_PAD_LEFT);
+
+    $lookingFor = $requirement->looking_for ?? [];
+
+    if (is_string($lookingFor)) {
+        $lookingFor = json_decode($lookingFor, true) ?? [];
+    }
+
+    if (!is_array($lookingFor)) {
+        $lookingFor = [];
+    }
 @endphp
+
 
 <div class="buyer-card">
 
@@ -34,10 +46,9 @@
 
         @if ($requirement->company_logo)
             <img
-                src="{{ url('/company-logo/' . basename($requirement->company_logo)) }}"
-                alt="{{ $requirement->company_name }} logo"
-                class="buyer-company-logo"
-            >
+                src="{{ route('company.logo', ['filename' => basename($requirement->company_logo)]) }}"
+                alt="Company Logo"
+                class="buyer-company-logo">
         @else
             <div class="company-logo-placeholder">
                 <i class="fa-solid fa-building"></i>
