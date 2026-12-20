@@ -85,7 +85,8 @@
     'reset-password',
     'account',
     'news.index',
-    'news.show'
+    'news.show',
+    'marketplace.login'
 ))
     <a href="https://wa.me/971XXXXXXXXX"
         class="whatsapp-float"

@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -19,7 +20,10 @@ class TradeBuyer extends Model
         'unit_of_measurement',
         'country_of_origin',
         'country_of_supply',
+        'preferred_incoterm',
         'additional_requirements',
+        'valid_until',
+        'contact_sharing_preference',
 
         // Company Information
         'company_name',
@@ -55,6 +59,7 @@ class TradeBuyer extends Model
             'looking_for' => 'array',
             'trader_type' => 'array',
             'required_quantity' => 'decimal:3',
+            'valid_until' => 'date',
             'is_trade_member' => 'boolean',
             'information_accuracy_declaration' => 'boolean',
             'verification_authorization' => 'boolean',

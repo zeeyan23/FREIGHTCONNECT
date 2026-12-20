@@ -3,6 +3,7 @@
 @section('content')
 
     @include('sections.navbar')
+    @include('components.marketplace-floating-card')
     @include('sections.hero')
     @include('sections.about')
     @include('sections.why-join')

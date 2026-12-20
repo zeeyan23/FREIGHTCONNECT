@@ -13,6 +13,8 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\TradeRequirementController;
 use App\Models\News;
 use App\Http\Controllers\MarketplaceConversationController;
+use App\Http\Controllers\MarketplaceAuthController;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
     $countries = include base_path('vendor/umpirsky/country-list/data/en/country.php');
@@ -111,52 +113,51 @@ Route::get('/news/{slug}', [NewsController::class, 'show'])
     ->name('news.show');
 
 
-Route::prefix('marketplace')->name('marketplace.')->group(function () {
+Route::prefix('marketplace')
+    ->name('marketplace.')
+    ->middleware('auth:marketplace')
+    ->group(function () {
 
-    Route::get('/buyers', [TradeRequirementController::class, 'buyerMarketplace'])
-        ->name('buyers');
+        Route::get('/buyers', [
+            TradeRequirementController::class,
+            'buyerMarketplace'
+        ])->name('buyers');
 
-    Route::get('/seller', [TradeRequirementController::class, 'sellerMarketplace'])
-        ->name('seller');
+        Route::get('/seller', [
+            TradeRequirementController::class,
+            'sellerMarketplace'
+        ])->name('seller');
 
-    Route::get('/my-requirements', [
+        Route::get('/my-requirements', [
             TradeRequirementController::class,
             'myRequirements'
-        ])
-            ->middleware('auth:marketplace')
-            ->name('my-requirements');
+        ])->name('my-requirements');
 
         /*
-    |--------------------------------------------------------------------------
-    | Marketplace Chat
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | Marketplace Chat
+        |--------------------------------------------------------------------------
+        */
 
-    Route::middleware('auth:marketplace')->group(function () {
-
-        // Start a new conversation or reopen an existing one.
-        Route::post(
-            '/conversations/{type}/{requirementId}',
-            [MarketplaceConversationController::class, 'store']
-        )
+        Route::post('/conversations/{type}/{requirementId}', [
+            MarketplaceConversationController::class,
+            'store'
+        ])
             ->where([
                 'type' => 'buyer|seller',
-                'requirementId' => '[0-9]+',
+                'requirementId' => '[0-9]+'
             ])
             ->middleware('throttle:20,1')
             ->name('chat.start');
 
-        // Display an individual conversation.
-        Route::get(
-            '/conversations/{conversation}',
-            [MarketplaceConversationController::class, 'show']
-        )
+        Route::get('/conversations/{conversation}', [
+            MarketplaceConversationController::class,
+            'show'
+        ])
             ->whereNumber('conversation')
             ->name('chat.show');
 
     });
-
-});
 
 Route::get('/trade-member/company-logo', [TraderController::class, 'companyLogo'])
     ->middleware('auth:trade_member')
@@ -278,4 +279,19 @@ Route::get('/company-logo/{filename}', function ($filename) {
     abort(404);
 
 })->name('company.logo');
+
+Route::get('/marketplace/login', [MarketplaceAuthController::class, 'create'])
+    ->name('marketplace.login');
+
+Route::post('/marketplace/login', [MarketplaceAuthController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('marketplace.login.submit');
+
+Route::get('/marketplace', function () {
+    if (Auth::guard('marketplace')->check()) {
+        return redirect()->route('marketplace.buyers');
+    }
+
+    return redirect()->route('marketplace.login');
+})->name('marketplace.entry');
 

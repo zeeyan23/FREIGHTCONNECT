@@ -89,7 +89,7 @@
                         <!-- Product Specifications -->
                         <div class="col-md-6">
                             <label for="product_specifications" class="form-label">
-                                Product Specifications / Description
+                                Product Specifications / Description / Grade
                             </label>
 
                             <textarea
@@ -101,10 +101,10 @@
                             ></textarea>
                         </div>
 
-                        <!-- Looking For -->
+                        <!-- Preferred Buyer type -->
                         <div class="col-md-12">
                             <label class="form-label">
-                                Looking For <span>*</span>
+                                Preferred Buyer type <span>*</span>
                             </label>
 
                             <p class="text-muted small">
@@ -149,14 +149,14 @@
                                     <span>Wholesaler</span>
                                 </label>
 
-                                <label class="choice-option">
+                                <!-- <label class="choice-option">
                                     <input
                                         type="checkbox"
                                         name="looking_for[]"
                                         value="Retailer"
                                     >
                                     <span>Retailer</span>
-                                </label>
+                                </label> -->
 
                                 <div class="other-option-wrapper">
                                     <label class="choice-option">
@@ -185,8 +185,8 @@
                         <!-- Available Quantity -->
                         <div class="col-md-6">
                             <label for="available_quantity" class="form-label">
-                                Available Quantity
-                                <small class="text-muted">(Optional)</small>
+                                Quantity Available
+                                <span>*</span>
                             </label>
 
                             <input
@@ -196,7 +196,8 @@
                                 class="form-control"
                                 placeholder="Enter available quantity"
                                 min="0.01"
-                                step="any"
+                                step="0.001"
+                                required
                             >
                         </div>
 
@@ -211,6 +212,7 @@
                                 id="unit_of_measurement"
                                 name="unit_of_measurement"
                                 class="form-select"
+                                required
                             >
                                 <option value="" selected>Select unit</option>
                                 <option value="MT">Metric Ton (MT)</option>
@@ -229,7 +231,7 @@
                         <!-- Country of Origin -->
                         <div class="col-md-6">
                             <label for="origin_country" class="form-label">
-                                Country of Origin <span>*</span>
+                                Available at / Loading location (can choose one single location only) <span>*</span>
                             </label>
 
                             <select
@@ -254,7 +256,7 @@
                         <!-- Country of Supply -->
                         <div class="col-md-6">
                             <label for="destination_country" class="form-label">
-                                Country of Supply
+                                Target market / Destination (Optional) (can choose one single location only, with worldwide as option)
                                 <small class="text-muted">(Optional)</small>
                             </label>
 
@@ -263,7 +265,7 @@
                                 placeholder="Enter country"
                                 name="destination_country"
                                 id="destination_country"
-                                required
+                                
                             >
                                 <option value="" disabled selected>
                                     Select Country
@@ -291,6 +293,60 @@
                                 rows="4"
                                 placeholder="Mention pricing preferences, delivery terms, certifications, packaging, or other relevant details..."
                             ></textarea>
+                        </div>
+
+                        <!-- Offered Incoterm -->
+                        <div class="col-md-6">
+                            <label for="offered_incoterm" class="form-label">
+                                Offered Incoterm
+                                <small class="text-muted">(Optional)</small>
+                            </label>
+
+                            <select name="offered_incoterm" id="offered_incoterm"
+                                class="form-select">
+                                <option value="">Select Incoterm</option>
+                                <option value="EXW">EXW - Ex Works</option>
+                                <option value="FCA">FCA - Free Carrier</option>
+                                <option value="CPT">CPT - Carriage Paid To</option>
+                                <option value="CIP">CIP - Carriage and Insurance Paid To</option>
+                                <option value="DAP">DAP - Delivered at Place</option>
+                                <option value="DPU">DPU - Delivered at Place Unloaded</option>
+                                <option value="DDP">DDP - Delivered Duty Paid</option>
+                                <option value="FAS">FAS - Free Alongside Ship</option>
+                                <option value="FOB">FOB - Free on Board</option>
+                                <option value="CFR">CFR - Cost and Freight</option>
+                                <option value="CIF">CIF - Cost, Insurance and Freight</option>
+                            </select>
+                        </div>
+
+                        <!-- Requirement Valid Until -->
+                        <div class="col-md-6">
+                            <label for="valid_until" class="form-label">
+                                Requirement Valid Until <span>*</span>
+                            </label>
+
+                            <input type="date"
+                                name="valid_until"
+                                id="valid_until"
+                                class="form-control"
+                                min="{{ now()->toDateString() }}"
+                                required>
+                        </div>
+
+                        <!-- Minimum Order Quantity -->
+                        <div class="col-md-6">
+                            <label for="minimum_order_quantity" class="form-label">
+                                MOQ (Minimum Order Quantity)
+                                <small class="text-muted">(Optional)</small>
+                            </label>
+
+                            <input type="number"
+                                name="minimum_order_quantity"
+                                id="minimum_order_quantity"
+                                class="form-control"
+                                placeholder="Enter minimum order quantity"
+                                min="0.001"
+                                step="0.001">
                         </div>
 
                     </div>
@@ -328,7 +384,7 @@
 
                             <div class="col-md-6">
                                 <label for="company_website">
-                                    Company Website
+                                    Company Website (optional but highly preferred for new users)
                                 </label>
 
                                 <input
@@ -493,14 +549,15 @@
 
                                         @endforeach
 
-                                        <div class="other-option-wrapper">
-
-                                            <input type="text"
-                                                class="form-control"
-                                                name="trader_type_other"
-                                                value="{{ $tradeMember->business_type_other }}"
-                                                placeholder="Please specify">
-                                        </div>
+                                        @if(!empty(trim($tradeMember->business_type_other ?? '')))
+                                            <div class="other-option-wrapper">
+                                                <input type="text"
+                                                    class="form-control"
+                                                    name="trader_type_other"
+                                                    value="{{ $tradeMember->business_type_other }}"
+                                                    placeholder="Please specify">
+                                            </div>
+                                        @endif
 
                                     </div>
                                 </div>
@@ -531,7 +588,7 @@
 
                             <div class="col-md-6">
                                 <label for="company_website">
-                                    Company Website
+                                    Company Website (optional but highly preferred for new users)
                                 </label>
 
                                 <input

@@ -12,7 +12,7 @@ use App\Models\GuestEmailVerification;
 use App\Mail\TradeMemberPasswordMail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-
+use App\Models\MarketplaceUser;
 
 class TradeMemberAuthController extends Controller
 {
@@ -140,8 +140,6 @@ class TradeMemberAuthController extends Controller
         ]);
     }
 
-
-
     public function verifyGuestOtp(Request $request)
     {
         $request->validate([
@@ -150,6 +148,17 @@ class TradeMemberAuthController extends Controller
         ]);
 
         $email = strtolower(trim($request->email));
+
+        // Prevent Trade Members from using guest verification.
+        $existingTradeMember = TraderMemberAccount::query()
+            ->whereRaw('LOWER(business_email) = ?', [$email])
+            ->exists();
+
+        if ($existingTradeMember) {
+            return response()->json([
+                'message' => 'This email belongs to a Trade Member. Please use your Trade Member account.',
+            ], 422);
+        }
 
         $sessionHash = hash('sha256', $request->session()->getId());
 
@@ -169,32 +178,97 @@ class TradeMemberAuthController extends Controller
                     ->first();
 
                 if (!$otpRecord || $otpRecord->expires_at->isPast()) {
-                    return 'expired';
+                    return ['status' => 'expired'];
                 }
 
                 if ($otpRecord->attempts >= 5) {
-                    return 'attempts_exceeded';
+                    return ['status' => 'attempts_exceeded'];
                 }
 
                 if (!Hash::check($request->otp, $otpRecord->otp_hash)) {
 
                     $otpRecord->increment('attempts');
 
-                    return 'invalid';
+                    return ['status' => 'invalid'];
                 }
 
-                // Mark the email as verified.
+                /*
+                |--------------------------------------------------------------------------
+                | Create / Retrieve Marketplace Account
+                |--------------------------------------------------------------------------
+                */
+
+                $marketplaceUser = MarketplaceUser::query()
+                    ->where('email', $email)
+                    ->lockForUpdate()
+                    ->first();
+
+                $generatedPassword = null;
+
+                if (!$marketplaceUser) {
+
+                    // Generate a password for the new Marketplace account.
+                    $generatedPassword = Str::password(12);
+
+                    $marketplaceUser = MarketplaceUser::create([
+                        'email' => $email,
+                        'password' => $generatedPassword,
+                        'email_verified_at' => now(),
+                    ]);
+
+                } else {
+
+                    $updates = [];
+
+                    if (!$marketplaceUser->email_verified_at) {
+                        $updates['email_verified_at'] = now();
+                    }
+
+                    // Only generate a password if the account has none.
+                    if (blank($marketplaceUser->password)) {
+
+                        $generatedPassword = Str::password(12);
+
+                        $updates['password'] = $generatedPassword;
+                    }
+
+                    if (!empty($updates)) {
+                        $marketplaceUser->update($updates);
+                    }
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Send Marketplace Password
+                |--------------------------------------------------------------------------
+                */
+
+                if ($generatedPassword !== null) {
+
+                    Mail::to($email)->send(
+                        new TradeMemberPasswordMail($generatedPassword)
+                    );
+                }
+
+                /*
+                |--------------------------------------------------------------------------
+                | Complete Email Verification
+                |--------------------------------------------------------------------------
+                */
+
                 $otpRecord->update([
                     'verified_at' => now(),
                 ]);
 
-                // Store verified email in the current session.
                 $request->session()->put(
                     'guest_verified_email',
                     $email
                 );
 
-                return 'success';
+                return [
+                    'status' => 'success',
+                    'password_sent' => $generatedPassword !== null,
+                ];
             });
 
         } catch (\Throwable $exception) {
@@ -202,32 +276,35 @@ class TradeMemberAuthController extends Controller
             report($exception);
 
             return response()->json([
-                'message' => 'Unable to verify your email. Please try again later.',
+                'message' => 'Unable to complete email verification. Please try again later.',
             ], 500);
         }
 
-        if ($result === 'expired') {
+        if ($result['status'] === 'expired') {
             return response()->json([
                 'message' => 'Your verification code has expired. Please request a new one.',
             ], 422);
         }
 
-        if ($result === 'attempts_exceeded') {
+        if ($result['status'] === 'attempts_exceeded') {
             return response()->json([
                 'message' => 'Too many incorrect attempts. Please request a new verification code.',
             ], 429);
         }
 
-        if ($result === 'invalid') {
+        if ($result['status'] === 'invalid') {
             return response()->json([
                 'message' => 'Incorrect verification code.',
             ], 422);
         }
 
         return response()->json([
-            'message' => 'Email verified successfully.',
+            'message' => $result['password_sent']
+                ? 'Email verified successfully. Your Marketplace login password has been sent to your email.'
+                : 'Email verified successfully. You can use your existing Marketplace login password.',
         ]);
     }
+
 
 
     public function verifyOtp(Request $request)

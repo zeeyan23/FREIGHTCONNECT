@@ -87,7 +87,7 @@
                         <!-- Product Specifications -->
                         <div class="col-md-6">
                             <label for="product_specifications" class="form-label">
-                                Product Specifications / Description
+                                Product Specifications / Description / Grade
                             </label>
 
                             <textarea
@@ -99,10 +99,10 @@
                             ></textarea>
                         </div>
 
-                        <!-- Looking For -->
+                        <!-- Preferred Supplier type -->
                         <div class="col-md-12">
                             <label class="form-label">
-                                Looking For <span>*</span>
+                                Preferred Supplier type <span>*</span>
                             </label>
 
                             <p class="text-muted small">
@@ -193,7 +193,7 @@
                                 class="form-control"
                                 placeholder="Enter required quantity"
                                 min="0.01"
-                                step="any"
+                                step="0.001"
                                 required
                             >
                         </div>
@@ -227,7 +227,7 @@
                         <!-- Origin Country -->
                         <div class="col-md-6">
                             <label for="country_of_origin" class="form-label">
-                                Origin / From Country <span>*</span>
+                                Origin / Loading location (can choose one single location only)<span>*</span>
                             </label>
 
                             <select
@@ -252,7 +252,7 @@
                         <!-- Destination Country -->
                         <div class="col-md-6">
                             <label for="country_of_supply" class="form-label">
-                                Destination / To Country <span>*</span>
+                                Destination / Discharge location (can choose one single location only) <span>*</span>
                             </label>
 
                             <select
@@ -290,6 +290,82 @@
                             ></textarea>
                         </div>
 
+                        <!-- Preferred Incoterm -->
+                        <div class="col-md-6">
+                            <label for="preferred_incoterm" class="form-label">
+                                Preferred Incoterm
+                                <small class="text-muted">(Optional)</small>
+                            </label>
+
+                            <select
+                                name="preferred_incoterm"
+                                id="preferred_incoterm"
+                                class="form-select"
+                            >
+                                <option value="" selected>Select Incoterm</option>
+                                <option value="EXW">EXW - Ex Works</option>
+                                <option value="FCA">FCA - Free Carrier</option>
+                                <option value="CPT">CPT - Carriage Paid To</option>
+                                <option value="CIP">CIP - Carriage and Insurance Paid To</option>
+                                <option value="DAP">DAP - Delivered at Place</option>
+                                <option value="DPU">DPU - Delivered at Place Unloaded</option>
+                                <option value="DDP">DDP - Delivered Duty Paid</option>
+                                <option value="FAS">FAS - Free Alongside Ship</option>
+                                <option value="FOB">FOB - Free on Board</option>
+                                <option value="CFR">CFR - Cost and Freight</option>
+                                <option value="CIF">CIF - Cost, Insurance and Freight</option>
+                            </select>
+                        </div>
+
+                        <!-- Requirement Valid Until -->
+                        <div class="col-md-6">
+                            <label for="valid_until" class="form-label">
+                                Requirement Valid Until <span>*</span>
+                            </label>
+
+                            <input
+                                type="date"
+                                name="valid_until"
+                                id="valid_until"
+                                class="form-control"
+                                min="{{ now()->toDateString() }}"
+                                required
+                            >
+                        </div>
+
+                        <!-- Contact Sharing Preference -->
+                        <div class="col-md-12">
+                            <label class="form-label">
+                                Contact Sharing Preference After Deal Confirmation
+                                <span>*</span>
+                            </label>
+
+                            <div class="option-grid">
+
+                                <label class="choice-option">
+                                    <input
+                                        type="radio"
+                                        name="contact_sharing_preference"
+                                        value="email_only"
+                                        required
+                                    >
+                                    <span>Share my email address only</span>
+                                </label>
+
+                                <label class="choice-option">
+                                    <input
+                                        type="radio"
+                                        name="contact_sharing_preference"
+                                        value="full_contact"
+                                        required
+                                    >
+                                    <span>
+                                        Share my full contact details (email, phone and WhatsApp)
+                                    </span>
+                                </label>
+
+                            </div>
+                        </div>
                     </div>
                 </div>
 
