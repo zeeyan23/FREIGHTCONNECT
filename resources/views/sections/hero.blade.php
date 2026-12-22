@@ -1,3 +1,8 @@
+@php
+    $isLoggedIn = Auth::guard('trade_member')->check()
+        || Auth::guard('marketplace')->check();
+@endphp
+
 <section class="hero-section">
     <div class="container">
         <div class="crane-image-container">
@@ -32,11 +37,19 @@
                             flex-column flex-sm-row
                             gap-2">
 
-                    <a href="#"
-                       class="hero-btn primary-btn" data-bs-toggle="modal" data-bs-target="#buyerSupplierModal">
-                        Submit trade enquiry
-                        <!-- <span class="arrow">→</span> -->
-                    </a>
+                    @if ($isLoggedIn)
+                        <a href="{{ route('marketplace.index') }}"
+                            class="hero-btn primary-btn">
+                                Access My Marketplace
+                        </a>
+                    @else
+                        <a href="#"
+                        class="hero-btn primary-btn"
+                        data-bs-toggle="modal"
+                        data-bs-target="#buyerSupplierModal">
+                            Submit trade enquiry
+                        </a>
+                    @endif
 
                     <a href="#"
                        class="hero-btn primary-btn">

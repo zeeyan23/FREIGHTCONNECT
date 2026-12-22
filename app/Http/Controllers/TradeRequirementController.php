@@ -407,6 +407,13 @@ class TradeRequirementController extends Controller
         ));
     }
 
+    public function marketplaceHome()
+    {
+        $sidebarLogo = $this->getMarketplaceSidebarLogo();
+
+        return view('marketplace.index', compact('sidebarLogo'));
+    }
+
     /**
      * Display Buyer Marketplace
      */
@@ -414,6 +421,13 @@ class TradeRequirementController extends Controller
     {
         $marketplaceUser = Auth::guard('marketplace')->user();
         $credential = Auth::guard('trade_member')->user();
+
+        // Only approved Trade Members can view other buyers' requirements.
+        abort_unless(
+            $marketplaceUser?->isTradeMember(),
+            403,
+            'Become an approved Trade Member to view other buyers\' requirements.'
+        );
 
         $currentMemberId = $credential?->trader_member_account_id
             ?? $marketplaceUser?->trader_member_account_id;
@@ -462,6 +476,12 @@ class TradeRequirementController extends Controller
         $marketplaceUser = Auth::guard('marketplace')->user();
         $credential = Auth::guard('trade_member')->user();
 
+        // Only approved Trade Members can view other sellers' requirements.
+        abort_unless(
+            $marketplaceUser?->isTradeMember(),
+            403,
+            'Become an approved Trade Member to view other sellers\' requirements.'
+        );
         $currentMemberId = $credential?->trader_member_account_id
             ?? $marketplaceUser?->trader_member_account_id;
 

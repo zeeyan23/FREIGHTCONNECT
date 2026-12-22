@@ -1,5 +1,5 @@
 
-<a href="{{ route('marketplace.entry') }}"
+<a href="{{ route('marketplace.index') }}"
    class="marketplace-float"
    aria-label="Open FreightConnect Marketplace">
 

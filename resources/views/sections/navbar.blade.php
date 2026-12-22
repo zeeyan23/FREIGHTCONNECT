@@ -1,3 +1,63 @@
+
+@php
+    $tradeMemberCredential = Auth::guard('trade_member')->user();
+    $marketplaceUser = Auth::guard('marketplace')->user();
+
+    $companyName = null;
+    $isLoggedIn = false;
+
+    // Trade Member login
+    if ($tradeMemberCredential) {
+        $isLoggedIn = true;
+
+        $companyName = $tradeMemberCredential
+            ->traderMemberAccount
+            ?->company_name;
+    }
+
+    // Marketplace User login
+    elseif ($marketplaceUser) {
+        $isLoggedIn = true;
+
+        // Check whether this Marketplace User belongs to
+        // an approved Trade Member account.
+        $account = $marketplaceUser->tradeMemberAccount;
+
+        if (
+            $account &&
+            strtolower($account->application_status) === 'approved'
+        ) {
+            $companyName = $account->company_name;
+        } else {
+            // Non-Trade Member: get the latest company name
+            // from their buyer and seller requirements.
+            $buyer = $marketplaceUser->buyerRequirements()
+                ->whereNotNull('company_name')
+                ->latest('id')
+                ->first(['company_name', 'created_at']);
+
+            $seller = $marketplaceUser->sellerRequirements()
+                ->whereNotNull('company_name')
+                ->latest('id')
+                ->first(['company_name', 'created_at']);
+
+            if ($buyer && $seller) {
+                $companyName = $buyer->created_at >= $seller->created_at
+                    ? $buyer->company_name
+                    : $seller->company_name;
+            } else {
+                $companyName = $buyer?->company_name
+                    ?? $seller?->company_name;
+            }
+        }
+    }
+
+    $avatarInitial = filled($companyName)
+        ? mb_strtoupper(mb_substr(trim($companyName), 0, 1))
+        : null;
+@endphp
+
+
 <nav class="navbar navbar-expand-lg modern-navbar">
     <div class="container">
         <a class="navbar-brand" href="#">
@@ -50,6 +110,24 @@
                     Contact
                 </a>
 
+                <a class="nav-link" href="#contact">
+                    Contact
+                </a>
+
+                <div class="nav-item ms-lg-2">
+                    <a
+                        href="{{ $isLoggedIn ? route('marketplace.index') : route('marketplace.login') }}"
+                        class="navbar-company-avatar text-decoration-none"
+                        title="{{ $isLoggedIn ? ($companyName ?: 'Your account') : 'Login to Marketplace' }}"
+                        aria-label="{{ $isLoggedIn ? 'Open Marketplace' : 'Go to Marketplace login' }}"
+                    >
+                        @if ($isLoggedIn && $avatarInitial)
+                            {{ $avatarInitial }}
+                        @else
+                            <i class="fa-solid fa-user" aria-hidden="true"></i>
+                        @endif
+                    </a>
+                </div>
             </div>
         </div>
     </div>

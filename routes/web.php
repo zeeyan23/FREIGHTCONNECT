@@ -118,6 +118,12 @@ Route::prefix('marketplace')
     ->middleware('auth:marketplace')
     ->group(function () {
 
+        
+        Route::get('/', [
+            TradeRequirementController::class,
+            'marketplaceHome'
+        ])->name('index');
+
         Route::get('/buyers', [
             TradeRequirementController::class,
             'buyerMarketplace'
@@ -287,11 +293,5 @@ Route::post('/marketplace/login', [MarketplaceAuthController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('marketplace.login.submit');
 
-Route::get('/marketplace', function () {
-    if (Auth::guard('marketplace')->check()) {
-        return redirect()->route('marketplace.buyers');
-    }
 
-    return redirect()->route('marketplace.login');
-})->name('marketplace.entry');
 

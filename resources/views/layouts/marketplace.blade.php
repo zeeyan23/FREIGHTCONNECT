@@ -47,7 +47,11 @@
         
         <!-- Navigation -->
         <div class="sidebar-heading">Marketplace</div>
-
+            @php
+                $marketplaceUser = Auth::guard('marketplace')->user();
+                $isTradeMember = $marketplaceUser?->isTradeMember() ?? false;
+            @endphp
+            
             <nav>
                 <a href="{{ route('marketplace.my-requirements') }}"
                 class="sidebar-link {{ request()->routeIs('marketplace.my-requirements') ? 'active' : '' }}">
@@ -57,22 +61,47 @@
                     <span>My Requirements</span>
                 </a>
 
-                <a href="{{ route('marketplace.buyers') }}"
-                class="sidebar-link {{ request()->routeIs('marketplace.buyers') ? 'active' : '' }}">
-                    <span class="sidebar-icon">
-                        <i class="fa-solid fa-cart-shopping"></i>
-                    </span>
-                    <span>Other Buyers' Requirements</span>
-                </a>
+                @if ($isTradeMember)
+                    <a href="{{ route('marketplace.buyers') }}"
+                    class="sidebar-link {{ request()->routeIs('marketplace.buyers') ? 'active' : '' }}">
+                        <span class="sidebar-icon">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </span>
+                        <span>Other Buyers' Requirements</span>
+                    </a>
 
-                <a href="{{ route('marketplace.seller') }}"
-                class="sidebar-link {{ request()->routeIs('marketplace.seller') ? 'active' : '' }}">
-                    <span class="sidebar-icon">
-                        <i class="fa-solid fa-boxes-stacked"></i>
-                    </span>
-                    <span>Other Sellers' Requirements</span>
-                </a>
+                    <a href="{{ route('marketplace.seller') }}"
+                    class="sidebar-link {{ request()->routeIs('marketplace.seller') ? 'active' : '' }}">
+                        <span class="sidebar-icon">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                        </span>
+                        <span>Other Sellers' Requirements</span>
+                    </a>
+                @else
+                    <div class="sidebar-link disabled">
+                        <span class="sidebar-icon">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </span>
+                        <span>Other Buyers' Requirements</span>
+                    </div>
+                    <small class="membership-notice">
+                        <i class="fa-solid fa-lock"></i>
+                        Become a Trade Member to view requirements.
+                    </small>
+
+                    <div class="sidebar-link disabled">
+                        <span class="sidebar-icon">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                        </span>
+                        <span>Other Sellers' Requirements</span>
+                    </div>
+                    <small class="membership-notice">
+                        <i class="fa-solid fa-lock"></i>
+                        Become a Trade Member to view requirements.
+                    </small>
+                @endif
             </nav>
+
 
 
         <!-- Back to website -->

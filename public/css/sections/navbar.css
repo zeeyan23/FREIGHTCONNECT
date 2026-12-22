@@ -206,6 +206,24 @@ body {
     gap: 5px;
 }
 
+/* Company Avatar */
+.navbar-company-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #173f67;
+    color: #ffffff;
+    border: 2px solid #e2eaf2;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
 /* Tablet and mobile */
 @media (max-width: 991.98px) {
     .modern-navbar.scrolled {
