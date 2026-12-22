@@ -26,7 +26,12 @@ return new class extends Migration
             $table->string('origin_country')->nullable();
             $table->string('destination_country')->nullable();
 
+            $table->string('offered_incoterm')->nullable();
+
             $table->text('additional_requirements')->nullable();
+
+            $table->date('valid_until')->nullable();
+            $table->decimal('minimum_order_quantity', 15, 3)->nullable();
 
             // Company Information
             $table->string('company_name')->nullable();

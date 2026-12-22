@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MarketplaceConversation;
+use App\Models\MarketplaceConversationRequirement;
 use App\Models\MarketplaceUser;
 use App\Models\TradeBuyer;
 use App\Models\TradeSupplier;
@@ -13,16 +14,15 @@ use Illuminate\Support\Facades\DB;
 class MarketplaceConversationController extends Controller
 {
     /**
-     * Start a conversation or reopen an existing one.
+     * Start a conversation or reopen an existing shared conversation.
      */
+
     public function store(Request $request, string $type, int $requirementId)
     {
-        // Only authenticated marketplace users can start conversations.
         $user = Auth::guard('marketplace')->user();
 
         abort_unless($user instanceof MarketplaceUser, 401);
 
-        // Resolve the requirement model using an explicit whitelist.
         $modelClass = match ($type) {
             'buyer' => TradeBuyer::class,
             'seller' => TradeSupplier::class,
@@ -35,26 +35,36 @@ class MarketplaceConversationController extends Controller
             $type,
             $user
         ) {
-            // Lock the requirement while creating or finding its conversation.
             $requirement = $modelClass::query()
                 ->lockForUpdate()
                 ->findOrFail($requirementId);
-
-            $ownerId = $requirement->marketplace_user_id;
-
-            // Requirements without an associated marketplace account
-            // cannot receive conversations.
-            abort_unless($ownerId, 422, 'This requirement is not available for enquiries.');
-
-            // A user cannot contact themselves.
+            
             abort_unless(
-                (int) $ownerId !== (int) $user->id,
+                $requirement->isAcceptingEnquiries(),
+                403,
+                'This requirement is closed and no longer accepts enquiries.'
+            );
+
+            $ownerId = (int) $requirement->marketplace_user_id;
+
+            abort_unless(
+                $ownerId,
+                422,
+                'This requirement is not available for enquiries.'
+            );
+
+            abort_unless(
+                $ownerId !== (int) $user->id,
                 403,
                 'You cannot start a conversation with yourself.'
             );
 
-            // Reopen the existing conversation or create a new one.
-            return MarketplaceConversation::firstOrCreate(
+            $userOneId = min($ownerId, (int) $user->id);
+            $userTwoId = max($ownerId, (int) $user->id);
+
+            // Find or create a conversation for this specific requirement
+            // and this specific enquirer.
+            $conversation = MarketplaceConversation::firstOrCreate(
                 [
                     'requirement_type' => $type,
                     'requirement_id' => $requirement->id,
@@ -62,43 +72,75 @@ class MarketplaceConversationController extends Controller
                 ],
                 [
                     'owner_id' => $ownerId,
+                    'user_one_id' => $userOneId,
+                    'user_two_id' => $userTwoId,
                     'deal_status' => MarketplaceConversation::STATUS_PENDING,
                 ]
             );
+
+            // Create the requirement association if it doesn't exist.
+            MarketplaceConversationRequirement::firstOrCreate(
+                [
+                    'conversation_id' => $conversation->id,
+                    'requirement_type' => $type,
+                    'requirement_id' => $requirement->id,
+                ],
+                [
+                    'requirement_owner_id' => $ownerId,
+                    'deal_status' => MarketplaceConversationRequirement::STATUS_PENDING,
+                ]
+            );
+
+            return $conversation;
         });
 
         return redirect()->route('marketplace.chat.show', $conversation);
     }
 
+
     /**
-     * Display a conversation.
+     * Display a shared conversation.
      */
-    
     public function show(MarketplaceConversation $conversation)
     {
         $user = Auth::guard('marketplace')->user();
 
         abort_unless($user instanceof MarketplaceUser, 401);
 
-        // Only the conversation owner or initiator can access it.
+        // Only the two canonical participants can access this conversation.
         abort_unless(
             in_array((int) $user->id, [
-                (int) $conversation->owner_id,
-                (int) $conversation->initiator_id,
+                (int) $conversation->user_one_id,
+                (int) $conversation->user_two_id,
             ], true),
             403
         );
 
-        // Load the associated requirement.
-        $requirement = match ($conversation->requirement_type) {
-            'buyer' => TradeBuyer::findOrFail($conversation->requirement_id),
-            'seller' => TradeSupplier::findOrFail($conversation->requirement_id),
+        // Load all requirements linked to this conversation.
+        $conversationRequirements = $conversation->requirements()
+            ->latest('id')
+            ->get();
+
+        abort_if($conversationRequirements->isEmpty(), 404);
+
+        // Keep the existing single-requirement view compatible.
+        // The most recently linked requirement is displayed in the panel.
+        $activeConversationRequirement = $conversationRequirements->first();
+
+        $modelClass = match ($activeConversationRequirement->requirement_type) {
+            'buyer' => TradeBuyer::class,
+            'seller' => TradeSupplier::class,
             default => abort(404),
         };
 
-        // Verify that the requirement still belongs to the recorded owner.
+        $requirement = $modelClass::findOrFail(
+            $activeConversationRequirement->requirement_id
+        );
+
+        // Verify the requirement still belongs to its recorded owner.
         abort_unless(
-            (int) $requirement->marketplace_user_id === (int) $conversation->owner_id,
+            (int) $requirement->marketplace_user_id ===
+            (int) $activeConversationRequirement->requirement_owner_id,
             404
         );
 
@@ -110,18 +152,18 @@ class MarketplaceConversationController extends Controller
         $sidebarLogo = app(TradeRequirementController::class)
             ->getMarketplaceSidebarLogo();
 
-        // Load conversation participants, messages and attachments.
+        // Load participants, messages and attachments.
         $conversation->load([
-            'owner',
-            'initiator',
+            'userOne',
+            'userTwo',
             'messages.sender',
             'messages.attachments',
         ]);
 
-        // Identify the other participant in this conversation.
-        $otherParticipant = (int) $user->id === (int) $conversation->owner_id
-            ? $conversation->initiator
-            : $conversation->owner;
+        // Identify the other participant using canonical IDs.
+        $otherParticipant = (int) $user->id === (int) $conversation->user_one_id
+            ? $conversation->userTwo
+            : $conversation->userOne;
 
         // Find the other participant's latest company requirement.
         $buyerProfile = $otherParticipant->buyerRequirements()
@@ -159,10 +201,10 @@ class MarketplaceConversationController extends Controller
         return view('marketplace.chat.show', compact(
             'conversation',
             'requirement',
+            'conversationRequirements',
             'canViewCompanyDetails',
             'sidebarLogo',
             'otherCompanyName'
         ));
     }
-
 }

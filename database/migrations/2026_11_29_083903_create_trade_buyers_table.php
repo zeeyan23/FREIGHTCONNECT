@@ -26,7 +26,12 @@ return new class extends Migration
             $table->string('country_of_origin')->nullable();
             $table->string('country_of_supply')->nullable();
 
+            $table->string('preferred_incoterm')->nullable();
+
             $table->text('additional_requirements')->nullable();
+
+            $table->date('valid_until')->nullable();
+            $table->string('contact_sharing_preference')->nullable();
 
             // Company Information
             $table->string('company_name')->nullable();

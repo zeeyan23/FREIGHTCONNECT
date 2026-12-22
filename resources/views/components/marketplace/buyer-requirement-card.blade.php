@@ -31,6 +31,15 @@
     {{-- Top Header --}}
     <div class="buyer-card-header">
         <div class="buyer-card-type">
+            <div class="requirement-status-badge status-{{ $requirement->display_status }}">
+                @if ($requirement->display_status === 'closing_soon')
+                    <i class="fa-solid fa-clock"></i> Closing Soon
+                @elseif ($requirement->display_status === 'closed')
+                    <i class="fa-solid fa-lock"></i> Closed
+                @else
+                    <i class="fa-solid fa-circle-check"></i> Open
+                @endif
+            </div>
             <i class="fa-solid fa-cart-shopping"></i>
             Purchase Requirement
         </div>
@@ -171,7 +180,7 @@
                 upon mutual agreement.
             </p>
         </div>
-        @if($showActions)
+        @if($showActions && $requirement->isAcceptingEnquiries())
         <form
             action="{{ route('marketplace.chat.start', [
                 'type' => 'buyer',

@@ -83,4 +83,34 @@ class TradeSupplier extends Model
             'marketplace_user_id'
         );
     }
+
+    public const STATUS_OPEN = 'open';
+    public const STATUS_CLOSED = 'closed';
+
+    public function getDisplayStatusAttribute(): string
+    {
+        if (
+            $this->status === self::STATUS_CLOSED ||
+            ($this->valid_until && $this->valid_until->isBefore(today()))
+        ) {
+            return self::STATUS_CLOSED;
+        }
+
+        if (
+            $this->valid_until &&
+            $this->valid_until->lte(today()->addDays(7))
+        ) {
+            return 'closing_soon';
+        }
+
+        return self::STATUS_OPEN;
+    }
+
+    /**
+     * Check whether new enquiries are allowed.
+     */
+    public function isAcceptingEnquiries(): bool
+    {
+        return $this->display_status !== self::STATUS_CLOSED;
+    }
 }

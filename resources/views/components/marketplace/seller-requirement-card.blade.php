@@ -28,6 +28,15 @@
     <div class="seller-card-header">
 
         <div class="seller-brand">
+            <div class="requirement-status-badge status-{{ $requirement->display_status }}">
+                @if ($requirement->display_status === 'closing_soon')
+                    <i class="fa-solid fa-clock"></i> Closing Soon
+                @elseif ($requirement->display_status === 'closed')
+                    <i class="fa-solid fa-lock"></i> Closed
+                @else
+                    <i class="fa-solid fa-circle-check"></i> Open
+                @endif
+            </div>
             <span>Freight<span>Connect</span></span>
             <div class="seller-brand-line"></div>
         </div>
@@ -177,7 +186,7 @@
             </p>
         </div>
 
-        @if($showActions)
+        @if($showActions && $requirement->isAcceptingEnquiries())
         <form
             action="{{ route('marketplace.chat.start', [
                 'type' => 'seller',

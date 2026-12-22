@@ -18,6 +18,8 @@ class MarketplaceConversation extends Model
         'requirement_id',
         'owner_id',
         'initiator_id',
+        'user_one_id',
+        'user_two_id',
         'deal_status',
         'last_message_at',
     ];
@@ -29,6 +31,18 @@ class MarketplaceConversation extends Model
         ];
     }
 
+    // Canonical participants (always ordered by user ID).
+    public function userOne(): BelongsTo
+    {
+        return $this->belongsTo(MarketplaceUser::class, 'user_one_id');
+    }
+
+    public function userTwo(): BelongsTo
+    {
+        return $this->belongsTo(MarketplaceUser::class, 'user_two_id');
+    }
+
+    // Legacy relationships retained for compatibility.
     public function owner(): BelongsTo
     {
         return $this->belongsTo(MarketplaceUser::class, 'owner_id');
@@ -46,8 +60,15 @@ class MarketplaceConversation extends Model
 
     public function latestMessage(): HasMany
     {
-        return $this->hasMany(MarketplaceMessage::class, 'conversation_id')
-            ->latestOfMany();
+        return $this->hasMany(MarketplaceMessage::class, 'conversation_id')->latestOfMany();
+    }
+
+    public function requirements(): HasMany
+    {
+        return $this->hasMany(
+            MarketplaceConversationRequirement::class,
+            'conversation_id'
+        );
     }
 
     public function ownedConversations(): HasMany

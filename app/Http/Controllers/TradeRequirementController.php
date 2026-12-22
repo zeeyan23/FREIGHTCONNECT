@@ -353,6 +353,11 @@ class TradeRequirementController extends Controller
     public function suppliers()
     {
         $requirements = TradeSupplier::query()
+            ->where('status', 'open')
+            ->where(function ($q) {
+                $q->whereNull('valid_until')
+                    ->orWhereDate('valid_until', '>=', today());
+            })
             ->latest()
             ->paginate(12)
             ->withQueryString();
@@ -378,6 +383,11 @@ class TradeRequirementController extends Controller
     public function buyers()
     {
         $requirements = TradeBuyer::query()
+            ->where('status', 'open')
+            ->where(function ($q) {
+                $q->whereNull('valid_until')
+                    ->orWhereDate('valid_until', '>=', today());
+            })
             ->latest()
             ->paginate(12)
             ->withQueryString();
@@ -408,7 +418,12 @@ class TradeRequirementController extends Controller
         $currentMemberId = $credential?->trader_member_account_id
             ?? $marketplaceUser?->trader_member_account_id;
 
-        $query = TradeBuyer::query();
+        $query = TradeBuyer::query()
+            ->where('status', 'open')
+            ->where(function ($q) {
+                $q->whereNull('valid_until')
+                    ->orWhereDate('valid_until', '>=', today());
+            });
 
         // Exclude requirements created by the logged-in Marketplace User
         if ($marketplaceUser) {
@@ -450,7 +465,12 @@ class TradeRequirementController extends Controller
         $currentMemberId = $credential?->trader_member_account_id
             ?? $marketplaceUser?->trader_member_account_id;
 
-        $query = TradeSupplier::query();
+        $query = TradeSupplier::query()
+            ->where('status', 'open')
+            ->where(function ($q) {
+                $q->whereNull('valid_until')
+                    ->orWhereDate('valid_until', '>=', today());
+            });
 
         // Exclude requirements created by the logged-in Marketplace User
         if ($marketplaceUser) {
