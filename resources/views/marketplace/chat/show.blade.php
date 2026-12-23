@@ -454,14 +454,19 @@
 
 @section('content')
 
+
 @php
-    $isOwner = (int) auth('marketplace')->id() === (int) $conversation->owner_id;
+    $isOwner = (int) auth('marketplace')->id() ===
+        (int) $activeConversationRequirement->requirement_owner_id;
 
-    $otherParticipant = $isOwner
-        ? $conversation->initiator
-        : $conversation->owner;
+    $otherParticipant = (int) auth('marketplace')->id() ===
+        (int) $conversation->user_one_id
+            ? $conversation->userTwo
+            : $conversation->userOne;
 
-    $isBuyerRequirement = $conversation->requirement_type === 'buyer';
+    $isBuyerRequirement = $activeConversationRequirement->requirement_type === 'buyer';
+
+    $dealStatus = $activeConversationRequirement->deal_status;
 
     $quantity = $isBuyerRequirement
         ? $requirement->required_quantity
@@ -475,14 +480,14 @@
         ? $requirement->country_of_supply
         : $requirement->destination_country;
 
-    $otherFields = $isBuyerRequirement
-        ? $requirement->looking_for
-        : $requirement->looking_for;
+    $otherFields = $requirement->looking_for;
 
     $logoUrl = $requirement->company_logo
         ? route('company.logo', ['filename' => basename($requirement->company_logo)])
         : null;
 @endphp
+
+
 
 <div class="chat-page">
 
@@ -493,12 +498,12 @@
             <div>
                 <h2>{{ $otherCompanyName ?? 'Marketplace User' }}</h2>
                 <p>
-                    {{ ucfirst($conversation->requirement_type) }} requirement conversation
+                    {{ ucfirst($activeConversationRequirement->requirement_type) }} requirement conversation
                 </p>
             </div>
 
             <span class="chat-status">
-                {{ $conversation->deal_status }}
+                {{ ucfirst($dealStatus) }}
             </span>
         </div>
 
@@ -514,7 +519,7 @@
                 <div class="chat-message {{ $isMine ? 'mine' : 'theirs' }}">
 
                     <span class="message-sender">
-                        {{ $isMine ? 'You' : ($message->sender?->name ?? 'Marketplace User') }}
+                        {{ $isMine ? 'You' : ($otherCompanyName ?? 'Marketplace User') }}
                     </span>
 
                     <div class="message-bubble">
@@ -549,39 +554,57 @@
 
         </div>
 
-        {{-- Message Composer: UI only for now --}}
-        <div class="chat-composer">
+        {{-- Message Composer --}}
+        <form
+            action="{{ route('marketplace.chat.messages.store', $conversation) }}"
+            method="POST"
+            enctype="multipart/form-data"
+            class="chat-composer"
+        >
+            @csrf
 
             <textarea
+                name="message"
                 placeholder="Write your message..."
-                disabled
-            ></textarea>
+                rows="2"
+                maxlength="5000"
+            >{{ old('message') }}</textarea>
 
             <div class="composer-actions">
 
                 <label class="attach-button">
                     <i class="fa-solid fa-paperclip"></i>
                     Attach files
+
                     <input
                         type="file"
+                        name="attachments[]"
                         class="attachment-input"
                         multiple
-                        disabled
+                        accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"
                     >
                 </label>
 
-                <button type="button" class="send-button" disabled>
+                <button type="submit" class="send-button">
                     <i class="fa-solid fa-paper-plane"></i>
                     Send
                 </button>
 
             </div>
 
-            <small class="text-muted d-block mt-2">
-                Message sending and file uploads will be enabled in the next step.
-            </small>
+            @error('message')
+                <small class="text-danger">{{ $message }}</small>
+            @enderror
 
-        </div>
+            @error('attachments')
+                <small class="text-danger">{{ $message }}</small>
+            @enderror
+
+            @error('attachments.*')
+                <small class="text-danger">{{ $message }}</small>
+            @enderror
+
+        </form>
 
     </section>
 
@@ -691,14 +714,14 @@
         @endif
 
 
-        {{-- Deal Actions: Owner only --}}
+        {{-- Deal Actions: Requirement Owner Only --}}
         @if($isOwner)
 
             <div class="deal-actions">
 
                 <h3>Deal Actions</h3>
 
-                @if($conversation->deal_status === 'pending')
+                @if($dealStatus === 'pending')
 
                     <p>Review this enquiry and respond to the proposed deal.</p>
 
@@ -710,7 +733,7 @@
                         Reject Deal
                     </button>
 
-                @elseif($conversation->deal_status === 'accepted')
+                @elseif($dealStatus === 'accepted')
 
                     <p>You have accepted this deal.</p>
 
@@ -718,11 +741,11 @@
                         Cancel Deal
                     </button>
 
-                @elseif($conversation->deal_status === 'rejected')
+                @elseif($dealStatus === 'rejected')
 
                     <p>This deal has been rejected.</p>
 
-                @elseif($conversation->deal_status === 'cancelled')
+                @elseif($dealStatus === 'cancelled')
 
                     <p>This deal has been cancelled.</p>
 

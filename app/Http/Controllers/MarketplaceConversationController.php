@@ -10,6 +10,10 @@ use App\Models\TradeSupplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\MarketplaceMessage;
+use App\Models\MarketplaceMessageAttachment;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class MarketplaceConversationController extends Controller
 {
@@ -202,9 +206,120 @@ class MarketplaceConversationController extends Controller
             'conversation',
             'requirement',
             'conversationRequirements',
+            'activeConversationRequirement',
             'canViewCompanyDetails',
             'sidebarLogo',
             'otherCompanyName'
+        ));
+    }
+
+    public function sendMessage(Request $request, MarketplaceConversation $conversation)
+    {
+        $user = Auth::guard('marketplace')->user();
+
+        abort_unless($user instanceof MarketplaceUser, 401);
+
+        // Only conversation participants can send messages.
+        abort_unless(
+            in_array((int) $user->id, [
+                (int) $conversation->user_one_id,
+                (int) $conversation->user_two_id,
+            ], true),
+            403
+        );
+
+        $validated = $request->validate([
+            'message' => ['nullable', 'string', 'max:5000', 'required_without:attachments'],
+            'attachments' => ['nullable', 'array', 'max:5'],
+            'attachments.*' => [
+                'file',
+                'max:10240',
+                'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx',
+            ],
+        ]);
+
+        // Do not allow messages in a conversation with no active deal.
+        abort_unless(
+            $conversation->requirements()
+                ->whereIn('deal_status', [
+                    MarketplaceConversationRequirement::STATUS_PENDING,
+                    MarketplaceConversationRequirement::STATUS_ACCEPTED,
+                ])
+                ->exists(),
+            403,
+            'This conversation is locked.'
+        );
+
+        // Message persistence will be added in the next step.
+        $storedFiles = [];
+
+        try {
+            // Store uploaded files on Laravel's private local disk.
+            foreach ($request->file('attachments', []) as $file) {
+                $path = $file->store('marketplace-chat', 'local');
+
+                $storedFiles[] = [
+                    'file_path' => $path,
+                    'original_name' => basename($file->getClientOriginalName()),
+                    'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                    'file_size' => $file->getSize(),
+                ];
+            }
+
+            DB::transaction(function () use ($conversation, $user, $validated, $storedFiles) {
+                $message = $conversation->messages()->create([
+                    'sender_id' => $user->id,
+                    'message' => $validated['message'] ?? null,
+                ]);
+
+                foreach ($storedFiles as $fileData) {
+                    $message->attachments()->create($fileData);
+                }
+
+                $conversation->update([
+                    'last_message_at' => now(),
+                ]);
+            });
+        } catch (Throwable $exception) {
+            // Remove uploaded files if the database operation fails.
+            foreach ($storedFiles as $fileData) {
+                Storage::disk('local')->delete($fileData['file_path']);
+            }
+
+            throw $exception;
+        }
+
+        return redirect()->route('marketplace.chat.show', $conversation)
+            ->with('success', 'Message sent successfully.');
+    }
+
+    public function index()
+    {
+        $user = Auth::guard('marketplace')->user();
+
+        abort_unless($user instanceof MarketplaceUser, 401);
+
+        $conversations = MarketplaceConversation::query()
+            ->where(function ($query) use ($user) {
+                $query->where('user_one_id', $user->id)
+                    ->orWhere('user_two_id', $user->id);
+            })
+            ->with([
+                'userOne',
+                'userTwo',
+                'latestMessage.sender',
+                'requirements',
+            ])
+            ->orderByDesc('last_message_at')
+            ->orderByDesc('updated_at')
+            ->paginate(15);
+
+        $sidebarLogo = app(TradeRequirementController::class)
+            ->getMarketplaceSidebarLogo();
+
+        return view('marketplace.chat.index', compact(
+            'conversations',
+            'sidebarLogo'
         ));
     }
 }

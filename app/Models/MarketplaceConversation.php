@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class MarketplaceConversation extends Model
 {
@@ -58,10 +59,16 @@ class MarketplaceConversation extends Model
         return $this->hasMany(MarketplaceMessage::class, 'conversation_id');
     }
 
-    public function latestMessage(): HasMany
+    public function latestMessage(): HasOne
     {
-        return $this->hasMany(MarketplaceMessage::class, 'conversation_id')->latestOfMany();
+        return $this->hasOne(MarketplaceMessage::class, 'conversation_id')
+            ->latestOfMany();
     }
+
+    // public function latestMessage(): HasMany
+    // {
+    //     return $this->hasMany(MarketplaceMessage::class, 'conversation_id')->latestOfMany();
+    // }
 
     public function requirements(): HasMany
     {

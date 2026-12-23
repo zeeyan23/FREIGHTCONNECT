@@ -61,6 +61,13 @@
                     <span>My Requirements</span>
                 </a>
 
+                <a href="{{ route('marketplace.chats.index') }}"
+                class="sidebar-link {{ request()->routeIs('marketplace.chats.*', 'marketplace.chat.show') ? 'active' : '' }}">
+                    <span class="sidebar-icon">
+                        <i class="fa-solid fa-comments"></i>
+                    </span>
+                    <span>Chats</span>
+                </a>
                 @if ($isTradeMember)
                     <a href="{{ route('marketplace.buyers') }}"
                     class="sidebar-link {{ request()->routeIs('marketplace.buyers') ? 'active' : '' }}">

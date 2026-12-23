@@ -162,8 +162,15 @@ Route::prefix('marketplace')
         ])
             ->whereNumber('conversation')
             ->name('chat.show');
+        
+        Route::get('/chats', [MarketplaceConversationController::class, 'index'])
+            ->name('chats.index');
+        Route::post('/conversations/{conversation}/messages', [MarketplaceConversationController::class, 'sendMessage'])
+            ->whereNumber('conversation')
+            ->middleware('throttle:30,1')
+            ->name('chat.messages.store');
 
-    });
+            });
 
 Route::get('/trade-member/company-logo', [TraderController::class, 'companyLogo'])
     ->middleware('auth:trade_member')
@@ -294,4 +301,10 @@ Route::post('/marketplace/login', [MarketplaceAuthController::class, 'store'])
     ->name('marketplace.login.submit');
 
 
-
+Route::post('/conversations/{conversation}/messages', [
+    MarketplaceConversationController::class,
+    'sendMessage',
+])
+    ->whereNumber('conversation')
+    ->middleware('throttle:30,1')
+    ->name('chat.messages.store');
