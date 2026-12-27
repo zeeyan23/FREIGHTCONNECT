@@ -100,7 +100,7 @@
                         You haven't submitted any buyer requirements.
                     </p>
 
-                    <a href="{{ route('search.buyers') }}" class="btn btn-primary">
+                    <a href="{{ route('marketplace.requirements.buyer.create') }}" class="btn btn-primary">
                         Submit Buyer Requirement
                     </a>
                 </div>
@@ -146,7 +146,7 @@
                         You haven't submitted any seller requirements.
                     </p>
 
-                    <a href="{{ route('search.suppliers') }}" class="btn btn-primary">
+                    <a href="{{ route('marketplace.requirements.seller.create') }}" class="btn btn-primary">
                         Submit Seller Requirement
                     </a>
                 </div>

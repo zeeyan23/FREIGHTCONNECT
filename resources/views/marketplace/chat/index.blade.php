@@ -195,6 +195,104 @@
             font-size: 21px;
         }
     }
+
+
+    /* Chat Filters */
+    .chats-filters {
+        margin-bottom: 18px;
+        padding: 16px 18px;
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 14px;
+    }
+
+    .chats-filters form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filter-label {
+        color: #526176;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .filter-options {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .filter-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 13px;
+        border: 1px solid #e3e9f0;
+        border-radius: 20px;
+        background: #fff;
+        color: #627086;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .filter-chip:hover {
+        background: #f3f7fc;
+        border-color: #b9cce2;
+        color: #245b9e;
+    }
+
+    .filter-chip.active {
+        background: #245b9e;
+        border-color: #245b9e;
+        color: #fff;
+    }
+
+    .clear-filters {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: fit-content;
+        color: #c04b4b;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .clear-filters:hover {
+        color: #963535;
+    }
+
+    @media (max-width: 576px) {
+        .chats-filters {
+            padding: 14px;
+        }
+
+        .filter-options {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .filter-chip {
+            flex-shrink: 0;
+        }
+    }
+
 </style>
 @endpush
 
@@ -205,6 +303,84 @@
     <div class="chats-heading">
         <h2>My Chats</h2>
         <p>View and manage your marketplace conversations.</p>
+    </div>
+
+
+    <div class="chats-filters">
+
+        <form method="GET" action="{{ route('marketplace.chats.index') }}">
+
+            <div class="filter-group">
+                <span class="filter-label">Deal Status</span>
+
+                <div class="filter-options">
+                    @php
+                        $statuses = [
+                            'pending' => 'Pending',
+                            'awaiting_confirmation' => 'Awaiting Confirmation',
+                            'accepted' => 'Accepted',
+                            'rejected' => 'Rejected',
+                            'cancelled' => 'Cancelled',
+                        ];
+                    @endphp
+
+                    <a href="{{ route('marketplace.chats.index', array_filter([
+                        'type' => $typeFilter,
+                    ])) }}"
+                    class="filter-chip {{ !$statusFilter ? 'active' : '' }}">
+                        All
+                    </a>
+
+                    @foreach($statuses as $value => $label)
+                        <button type="submit"
+                                name="status"
+                                value="{{ $value }}"
+                                class="filter-chip {{ $statusFilter === $value ? 'active' : '' }}">
+                            {{ $label }}
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">Requirement Type</span>
+
+                <div class="filter-options">
+
+                    <button type="submit"
+                            name="type"
+                            value=""
+                            class="filter-chip {{ !$typeFilter ? 'active' : '' }}">
+                        All
+                    </button>
+
+                    <button type="submit"
+                            name="type"
+                            value="buyer"
+                            class="filter-chip {{ $typeFilter === 'buyer' ? 'active' : '' }}">
+                        Buyer
+                    </button>
+
+                    <button type="submit"
+                            name="type"
+                            value="seller"
+                            class="filter-chip {{ $typeFilter === 'seller' ? 'active' : '' }}">
+                        Seller
+                    </button>
+
+                </div>
+            </div>
+
+            @if($statusFilter || $typeFilter)
+                <a href="{{ route('marketplace.chats.index') }}"
+                class="clear-filters">
+                    <i class="fa-solid fa-xmark"></i>
+                    Clear filters
+                </a>
+            @endif
+
+        </form>
+
     </div>
 
     <div class="chats-container">
@@ -224,9 +400,15 @@
 
                         $latestMessage = $conversation->latestMessage;
 
-                        $latestRequirement = $conversation->requirements
-                            ->sortByDesc('id')
-                            ->first();
+                        $matchingRequirements = $conversation->requirements
+                            ->filter(function ($requirement) use ($statusFilter, $typeFilter) {
+                                return (!$statusFilter || $requirement->deal_status === $statusFilter)
+                                    && (!$typeFilter || $requirement->requirement_type === $typeFilter);
+                            });
+
+                        $latestRequirement = ($statusFilter || $typeFilter)
+                            ? $matchingRequirements->sortByDesc('id')->first()
+                            : $conversation->requirements->sortByDesc('id')->first();
 
                         $requirementType = $latestRequirement?->requirement_type
                             ?? $conversation->requirement_type;

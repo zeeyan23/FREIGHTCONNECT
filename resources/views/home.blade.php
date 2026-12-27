@@ -37,27 +37,7 @@
     ])
 
 
-    {{-- Buyer / Supplier Selection --}}
-    @include('components.selection-modal', [
-        'id' => 'buyerSupplierModal',
-        'label' => 'FIND A CONNECTION',
-        'title' => 'What are you looking for?',
-        'description' => 'Choose an option to find the right trade connection.',
-        'options' => [
-            [
-                'title' => 'I want to buy / source products',
-                'description' => 'Looking for products, suppliers or manufacturers to fulfil your business requirements',
-                'icon' => 'fa-solid fa-cart-shopping',
-                'url' => route('search.buyers'),
-            ],
-            [
-                'title' => 'I want to sell / supply products',
-                'description' => 'Looking to connect with potential buyers, importers, distributors and businesses interested in your products',
-                'icon' => 'fa-solid fa-boxes-stacked',
-                'url' => route('search.suppliers'),
-            ],
-        ],
-    ])
+
     
 @endsection
 

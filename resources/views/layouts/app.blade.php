@@ -72,8 +72,7 @@
 @if (!request()->routeIs(
     'membership.trade-partner',
     'membership.freight-forwarding',
-    'search.buyers',
-    'search.suppliers',
+
     'freightconnect.register',
     'legal.external-terms',
     'legal.external-privacy',
@@ -86,7 +85,8 @@
     'account',
     'news.index',
     'news.show',
-    'marketplace.login'
+    'marketplace.login',
+    'search.trade-requirements'
 ))
     <a href="https://wa.me/971XXXXXXXXX"
         class="whatsapp-float"

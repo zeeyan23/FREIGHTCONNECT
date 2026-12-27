@@ -53,6 +53,13 @@
             @endphp
             
             <nav>
+                <a href="{{ route('marketplace.index') }}"
+                    class="sidebar-link {{ request()->routeIs('marketplace.index') ? 'active' : '' }}">
+                        <span class="sidebar-icon">
+                            <i class="fa-solid fa-house"></i>
+                        </span>
+                        <span>Marketplace Home</span>
+                </a>
                 <a href="{{ route('marketplace.my-requirements') }}"
                 class="sidebar-link {{ request()->routeIs('marketplace.my-requirements') ? 'active' : '' }}">
                     <span class="sidebar-icon">

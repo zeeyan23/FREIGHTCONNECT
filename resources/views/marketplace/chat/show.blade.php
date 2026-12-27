@@ -159,31 +159,83 @@
    ATTACHMENTS
 ========================================= */
 
+
 .message-attachment {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 10px;
-    margin-top: 8px;
     max-width: 100%;
-    min-width: 0;
-    background: rgba(255,255,255,.8);
-    border: 1px solid #e2e8f0;
-    border-radius: 9px;
-    font-size: 12px;
+    padding: 10px 14px;
+    margin-top: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    color: inherit;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.05);
+    transition: background 0.2s ease, border-color 0.2s ease;
     overflow-wrap: anywhere;
-    word-break: break-word;
 }
 
-.message-attachment i {
-    flex-shrink: 0;
-    font-size: 20px;
-    color: #2563eb;
+.message-attachment:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: inherit;
 }
 
 .message-attachment span {
     min-width: 0;
     overflow-wrap: anywhere;
+}
+
+.message-attachment i:last-child {
+    flex-shrink: 0;
+    opacity: 0.7;
+}
+
+.selected-attachment-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.selected-attachment-name {
+    display: block;
+    min-width: 0;
+    max-width: 220px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.remove-selected-attachment {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.remove-selected-attachment:hover {
+    background: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
 }
 
 /* =========================================
@@ -321,9 +373,7 @@
 ========================================= */
 
 .deal-actions {
-    margin-top: 20px;
     padding-top: 18px;
-    border-top: 1px solid #e2e8f0;
 }
 
 .deal-actions p {
@@ -341,6 +391,29 @@
     font-size: 12px;
     font-weight: 600;
 }
+
+.enquiry-detail{
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.enquiry-detail p {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.enquiry-detail button {
+    width: 100%;
+    max-width: 100%;
+    padding: 9px;
+    border-radius: 7px;
+    margin-top: 7px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
 
 .deal-accept {
     background: #16a34a;
@@ -529,17 +602,32 @@
                         @endif
 
                         @foreach($message->attachments as $attachment)
-                            <div class="message-attachment">
-                                <i class="fa-solid fa-paperclip"></i>
-                                <span>{{ $attachment->original_name }}</span>
-                            </div>
+                            <!-- <div class="message-attachment">   -->
+                                <a
+                                    href="{{ route('marketplace.chat.attachments.download', [
+                                        'conversation' => $conversation->id,
+                                        'attachment' => $attachment->id,
+                                    ]) }}"
+                                    class="message-attachment"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <i class="fa-solid fa-file-arrow-down"></i>
+
+                                    <span>{{ $attachment->original_name }}</span>
+
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+
+                            <!-- </div> -->
                         @endforeach
 
                     </div>
 
-                    <span class="message-time">
+                    <time class="message-time local-time"
+                        datetime="{{ $message->created_at->toISOString() }}">
                         {{ $message->created_at->format('d M Y, h:i A') }}
-                    </span>
+                    </time>
 
                 </div>
 
@@ -554,7 +642,18 @@
 
         </div>
 
+        
         {{-- Message Composer --}}
+
+        @if(in_array($dealStatus, ['rejected', 'cancelled'], true))
+            <div class="alert alert-secondary m-3 mb-0">
+                <i class="fa-solid fa-lock me-2"></i>
+                This conversation is closed because the deal was
+                {{ $dealStatus === 'rejected' ? 'rejected' : 'cancelled' }}.
+                You can still view your previous messages.
+            </div>
+        @endif
+
         <form
             action="{{ route('marketplace.chat.messages.store', $conversation) }}"
             method="POST"
@@ -565,14 +664,15 @@
 
             <textarea
                 name="message"
-                placeholder="Write your message..."
+                placeholder="{{ in_array($dealStatus, ['rejected', 'cancelled'], true) ? 'Messaging is disabled for this conversation.' : 'Write your message...' }}"
                 rows="2"
                 maxlength="5000"
+                @disabled(in_array($dealStatus, ['rejected', 'cancelled'], true))
             >{{ old('message') }}</textarea>
 
             <div class="composer-actions">
 
-                <label class="attach-button">
+                <label class="attach-button {{ in_array($dealStatus, ['rejected', 'cancelled'], true) ? 'is-disabled' : '' }}">
                     <i class="fa-solid fa-paperclip"></i>
                     Attach files
 
@@ -582,10 +682,16 @@
                         class="attachment-input"
                         multiple
                         accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"
+                        @disabled(in_array($dealStatus, ['rejected', 'cancelled'], true))
                     >
                 </label>
+                <div class="selected-attachment-names" id="selectedAttachmentNames" aria-live="polite"></div>
 
-                <button type="submit" class="send-button">
+                <button
+                    type="submit"
+                    class="send-button"
+                    @disabled(in_array($dealStatus, ['rejected', 'cancelled'], true))
+                >
                     <i class="fa-solid fa-paper-plane"></i>
                     Send
                 </button>
@@ -606,63 +712,229 @@
 
         </form>
 
+
     </section>
 
 
     {{-- Requirement Information --}}
     <aside class="chat-info">
 
-        <h3>Enquiry Details</h3>
+    {{-- Deal Actions: Requirement Owner Only --}}
 
-        <span class="requirement-type">
-            {{ $isBuyerRequirement ? 'Buyer Requirement' : 'Seller Requirement' }}
-        </span>
+    @if($isOwner)
 
-        <div class="requirement-product">
-            {{ $requirement->product_commodity }}
+        <div class="deal-actions">
+
+            <h3>Deal Actions</h3>
+
+            @if($dealStatus === 'pending')
+
+                <p>Review this enquiry and respond to the proposed deal.</p>
+
+                <form method="POST"
+                    action="{{ route('marketplace.chat.accept', [
+                        'conversation' => $conversation->id,
+                        'conversationRequirement' => $activeConversationRequirement->id,
+                    ]) }}">
+                    @csrf
+
+                    <button type="submit" class="deal-accept">
+                        Accept Deal
+                    </button>
+                </form>
+
+                <form method="POST"
+                    action="{{ route('marketplace.chat.reject', [
+                        'conversation' => $conversation->id,
+                        'conversationRequirement' => $activeConversationRequirement->id,
+                    ]) }}">
+                    @csrf
+
+                    <button type="submit" class="deal-reject">
+                        Reject Deal
+                    </button>
+                </form>
+
+            @elseif($dealStatus === 'accepted')
+
+                <p>You have accepted this deal.</p>
+
+                <form
+                    action="{{ route('marketplace.chat.cancel', [
+                        $conversation,
+                        $activeConversationRequirement
+                    ]) }}"
+                    method="POST"
+                    onsubmit="return confirm('Send a cancellation request to the other participant?');"
+                >
+                    @csrf
+
+                    <button type="submit" class="deal-cancel">
+                        Request Deal Cancellation
+                    </button>
+                </form>
+
+            @elseif($dealStatus === 'cancellation_pending')
+
+                <p class="deal-waiting">
+                    Your cancellation request has been sent. Waiting for the other participant's confirmation.
+                </p>
+
+            @elseif($dealStatus === 'rejected')
+
+                <p>This deal has been rejected.</p>
+
+            @elseif($dealStatus === 'cancelled')
+
+                <p>This deal has been cancelled.</p>
+
+            @elseif($dealStatus === 'awaiting_confirmation')
+
+                <p>
+                    You accepted this proposal. Waiting for the other participant to confirm.
+                </p>
+
+            @endif
+
+            <small class="text-muted d-block mt-2">
+                Accepting this proposal requires confirmation from the other participant.
+            </small>
+
         </div>
 
-        <div class="requirement-detail">
-            <small>Specifications</small>
-            <strong>
-                {{ $requirement->product_specifications ?: 'Not specified' }}
-            </strong>
+    @endif
+
+
+{{-- Cancellation Confirmation: Other Participant Only --}}
+
+@if(!$isOwner && $dealStatus === 'cancellation_pending')
+
+    <div class="deal-actions">
+
+        <h3>Cancellation Request</h3>
+
+        <p>
+            The requirement owner has requested to cancel this deal.
+            Please confirm whether you agree.
+        </p>
+
+        <div class="deal-actions-buttons">
+
+            <form
+                action="{{ route('marketplace.chat.confirm-cancellation', [
+                    $conversation,
+                    $activeConversationRequirement
+                ]) }}"
+                method="POST"
+                onsubmit="return confirm('Are you sure you agree to cancel this deal?');"
+            >
+                @csrf
+
+                <button type="submit" class="deal-accept">
+                    Confirm Cancellation
+                </button>
+            </form>
+
+            <form
+                action="{{ route('marketplace.chat.decline-cancellation', [
+                    $conversation,
+                    $activeConversationRequirement
+                ]) }}"
+                method="POST"
+                onsubmit="return confirm('Do you want to decline this cancellation request?');"
+            >
+                @csrf
+
+                <button type="submit" class="deal-reject">
+                    Decline Cancellation
+                </button>
+            </form>
+
         </div>
 
-        @if($otherFields)
+    </div>
+
+@endif
+
+
+        {{-- Deal Confirmation: Non-Owner Only --}}
+        @if(!$isOwner && $dealStatus === 'awaiting_confirmation')
+
+            <div class="deal-actions">
+                <h3>Confirm Deal</h3>
+
+                <p>
+                    The requirement owner has accepted your proposal.
+                    Confirm below to finalize the deal.
+                </p>
+
+                <form method="POST"
+                    action="{{ route('marketplace.chat.confirm', [
+                        'conversation' => $conversation->id,
+                        'conversationRequirement' => $activeConversationRequirement->id,
+                    ]) }}">
+                    @csrf
+
+                    <button type="submit" class="deal-accept">
+                        Confirm Deal
+                    </button>
+                </form>
+            </div>
+
+        @endif
+
+        <div class="enquiry-detail">
+            <h3>Enquiry Details</h3>
+
+            <span class="requirement-type">
+                {{ $isBuyerRequirement ? 'Buyer Requirement' : 'Seller Requirement' }}
+            </span>
+
+            <div class="requirement-product">
+                {{ $requirement->product_commodity }}
+            </div>
+
             <div class="requirement-detail">
-                <small>Looking For</small>
+                <small>Specifications</small>
                 <strong>
-                    {{ is_array($otherFields) ? implode(', ', $otherFields) : $otherFields }}
+                    {{ $requirement->product_specifications ?: 'Not specified' }}
                 </strong>
             </div>
-        @endif
 
-        <div class="requirement-detail">
-            <small>{{ $isBuyerRequirement ? 'Required Quantity' : 'Available Quantity' }}</small>
-            <strong>
-                {{ $quantity ?: 'Not specified' }}
-                {{ $requirement->unit_of_measurement }}
-            </strong>
-        </div>
+            @if($otherFields)
+                <div class="requirement-detail">
+                    <small>Looking For</small>
+                    <strong>
+                        {{ is_array($otherFields) ? implode(', ', $otherFields) : $otherFields }}
+                    </strong>
+                </div>
+            @endif
 
-        <div class="requirement-detail">
-            <small>{{ $isBuyerRequirement ? 'Country of Origin' : 'Origin Country' }}</small>
-            <strong>{{ $firstCountry ?: 'Not specified' }}</strong>
-        </div>
-
-        <div class="requirement-detail">
-            <small>{{ $isBuyerRequirement ? 'Country of Supply' : 'Destination Country' }}</small>
-            <strong>{{ $secondCountry ?: 'Not specified' }}</strong>
-        </div>
-
-        @if($requirement->additional_requirements)
             <div class="requirement-detail">
-                <small>Additional Requirements</small>
-                <strong>{{ $requirement->additional_requirements }}</strong>
+                <small>{{ $isBuyerRequirement ? 'Required Quantity' : 'Available Quantity' }}</small>
+                <strong>
+                    {{ $quantity ?: 'Not specified' }}
+                    {{ $requirement->unit_of_measurement }}
+                </strong>
             </div>
-        @endif
 
+            <div class="requirement-detail">
+                <small>{{ $isBuyerRequirement ? 'Country of Origin' : 'Origin Country' }}</small>
+                <strong>{{ $firstCountry ?: 'Not specified' }}</strong>
+            </div>
+
+            <div class="requirement-detail">
+                <small>{{ $isBuyerRequirement ? 'Country of Supply' : 'Destination Country' }}</small>
+                <strong>{{ $secondCountry ?: 'Not specified' }}</strong>
+            </div>
+
+            @if($requirement->additional_requirements)
+                <div class="requirement-detail">
+                    <small>Additional Requirements</small>
+                    <strong>{{ $requirement->additional_requirements }}</strong>
+                </div>
+            @endif
+        </div>
 
         {{-- Company Information --}}
         @if($canViewCompanyDetails)
@@ -713,52 +985,6 @@
 
         @endif
 
-
-        {{-- Deal Actions: Requirement Owner Only --}}
-        @if($isOwner)
-
-            <div class="deal-actions">
-
-                <h3>Deal Actions</h3>
-
-                @if($dealStatus === 'pending')
-
-                    <p>Review this enquiry and respond to the proposed deal.</p>
-
-                    <button type="button" class="deal-accept" disabled>
-                        Accept Deal
-                    </button>
-
-                    <button type="button" class="deal-reject" disabled>
-                        Reject Deal
-                    </button>
-
-                @elseif($dealStatus === 'accepted')
-
-                    <p>You have accepted this deal.</p>
-
-                    <button type="button" class="deal-cancel" disabled>
-                        Cancel Deal
-                    </button>
-
-                @elseif($dealStatus === 'rejected')
-
-                    <p>This deal has been rejected.</p>
-
-                @elseif($dealStatus === 'cancelled')
-
-                    <p>This deal has been cancelled.</p>
-
-                @endif
-
-                <small class="text-muted d-block mt-2">
-                    Deal actions will be connected to the backend shortly.
-                </small>
-
-            </div>
-
-        @endif
-
     </aside>
 
 </div>
@@ -769,6 +995,59 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const chatMessages = document.getElementById('chatMessages');
+
+        const fileInput = document.querySelector('.attachment-input');
+        const fileNamesContainer = document.getElementById('selectedAttachmentNames');
+
+        if (!fileInput || !fileNamesContainer) return;
+
+        let selectedFiles = [];
+
+        function updateFileInput() {
+            const dataTransfer = new DataTransfer();
+
+            selectedFiles.forEach(function (file) {
+                dataTransfer.items.add(file);
+            });
+
+            fileInput.files = dataTransfer.files;
+        }
+
+        function renderSelectedFiles() {
+            fileNamesContainer.replaceChildren();
+
+            selectedFiles.forEach(function (file, index) {
+                const item = document.createElement('div');
+                item.className = 'selected-attachment-item';
+
+                const name = document.createElement('span');
+                name.className = 'selected-attachment-name';
+                name.textContent = file.name;
+
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'remove-selected-attachment';
+                removeButton.textContent = '×';
+                removeButton.setAttribute('aria-label', 'Remove ' + file.name);
+
+                removeButton.addEventListener('click', function () {
+                    selectedFiles.splice(index, 1);
+
+                    updateFileInput();
+                    renderSelectedFiles();
+                });
+
+                item.appendChild(name);
+                item.appendChild(removeButton);
+
+                fileNamesContainer.appendChild(item);
+            });
+        }
+
+        fileInput.addEventListener('change', function () {
+            selectedFiles = Array.from(fileInput.files);
+            renderSelectedFiles();
+        });
 
         if (chatMessages) {
             chatMessages.scrollTop = chatMessages.scrollHeight;

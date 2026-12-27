@@ -43,11 +43,9 @@
                                 Access My Marketplace
                         </a>
                     @else
-                        <a href="#"
-                        class="hero-btn primary-btn"
-                        data-bs-toggle="modal"
-                        data-bs-target="#buyerSupplierModal">
-                            Submit trade enquiry
+                        <a href="{{ route('search.trade-requirements') }}"
+                            class="hero-btn primary-btn">
+                                Submit trade enquiry
                         </a>
                     @endif
 

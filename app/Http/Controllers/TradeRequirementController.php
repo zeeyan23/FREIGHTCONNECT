@@ -14,6 +14,8 @@ use App\Models\MarketplaceUser;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
+use App\Http\Requests\StoreMarketplaceBuyerRequirementRequest;
+use App\Http\Requests\StoreMarketplaceSupplierRequirementRequest;
 
 class TradeRequirementController extends Controller
 {
@@ -60,6 +62,110 @@ class TradeRequirementController extends Controller
                     ->value('company_logo')
                 ?? $marketplaceUser->tradeMemberAccount?->company_logo;
         }
+
+    /**
+     * Retrieve company and contact details for additional Marketplace requirements.
+     *
+     * Trade Members: use their approved Trade Member account.
+     * Non-Trade Members: use their most recently created requirement.
+     */
+    private function getMarketplaceCompanyProfile(MarketplaceUser $marketplaceUser): array
+    {
+        /*
+        |--------------------------------------------------------------------------
+        | Trade Member Profile
+        |--------------------------------------------------------------------------
+        */
+
+        if ($marketplaceUser->trader_member_account_id) {
+
+            $member = TraderMemberAccount::query()
+                ->where('id', $marketplaceUser->trader_member_account_id)
+                ->whereRaw('LOWER(application_status) = ?', ['approved'])
+                ->first();
+
+            if (!$member) {
+                abort(403, 'Your Trade Member account could not be verified.');
+            }
+
+            return [
+                'company_name' => $member->company_name,
+                'country' => $member->country,
+                'city' => $member->city,
+                'company_website' => $member->company_website,
+                'company_logo' => $member->company_logo,
+
+                'contact_person_name' => $member->contact_person,
+                'business_email' => $member->business_email,
+                'phone_number' => $member->phone,
+                'phone_full' => $member->phone_full,
+                'phone_dial_code' => $member->phone_dial_code,
+
+                'trader_type' => $member->business_types,
+                'trader_type_other' => $member->business_type_other,
+
+                'is_trade_member' => true,
+                'trader_member_account_id' => $member->id,
+                'email_verified' => true,
+            ];
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Non-Trade Member Profile
+        |--------------------------------------------------------------------------
+        */
+
+        $latestBuyer = $marketplaceUser->buyerRequirements()
+            ->latest()
+            ->first();
+
+        $latestSeller = $marketplaceUser->sellerRequirements()
+            ->latest()
+            ->first();
+
+        if (!$latestBuyer && !$latestSeller) {
+            abort(403, 'Please submit your first requirement before creating another one.');
+        }
+
+        // Compare both requirement types and select the newest record.
+        if (
+            $latestBuyer &&
+            $latestSeller
+        ) {
+            $profile = $latestBuyer->created_at->greaterThanOrEqualTo(
+                $latestSeller->created_at
+            ) ? $latestBuyer : $latestSeller;
+
+        } else {
+            $profile = $latestBuyer ?? $latestSeller;
+        }
+
+        if (blank($profile->business_email)) {
+            abort(403, 'Your company email could not be verified.');
+        }
+
+        return [
+            'company_name' => $profile->company_name,
+            'country' => $profile->country,
+            'city' => $profile->city,
+            'company_website' => $profile->company_website,
+            'company_logo' => $profile->company_logo,
+
+            'contact_person_name' => $profile->contact_person_name,
+            'business_email' => $marketplaceUser->email,
+            'phone_number' => $profile->phone_number,
+            'phone_full' => $profile->phone_full,
+            'phone_dial_code' => $profile->phone_dial_code,
+
+            'trader_type' => $profile->trader_type,
+            'trader_type_other' => $profile->trader_type_other,
+
+            'is_trade_member' => false,
+            'trader_member_account_id' => null,
+            'email_verified' => true,
+        ];
+    }
 
     private function saveRequirement(
         FormRequest $request,
@@ -350,6 +456,8 @@ class TradeRequirementController extends Controller
     /**
      * Display all Supplier Requirements
      */
+
+
     public function suppliers()
     {
         $requirements = TradeSupplier::query()
@@ -380,6 +488,33 @@ class TradeRequirementController extends Controller
     /**
      * Display all Buyer Requirements
      */
+    public function tradeRequirements()
+    {
+        $requirements = TradeBuyer::query()
+            ->where('status', 'open')
+            ->where(function ($q) {
+                $q->whereNull('valid_until')
+                    ->orWhereDate('valid_until', '>=', today());
+            })
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        $credential = Auth::guard('trade_member')->user();
+
+        $currentMemberId = $credential?->trader_member_account_id;
+
+        $countries = include base_path(
+            'vendor/umpirsky/country-list/data/en/country.php'
+        );
+
+        return view('search.trade-requirements', compact(
+            'requirements',
+            'currentMemberId',
+            'countries'
+        ));
+    }
+
     public function buyers()
     {
         $requirements = TradeBuyer::query()
@@ -536,5 +671,132 @@ class TradeRequirementController extends Controller
         return response()->json([
             'registered' => $exists,
         ]);
+    }
+
+    /**
+     * Display the Marketplace Buyer Requirement Form
+     */
+    public function createMarketplaceBuyer()
+    {
+        $marketplaceUser = Auth::guard('marketplace')->user();
+
+        abort_unless($marketplaceUser, 401);
+
+        $sidebarLogo = $this->getMarketplaceSidebarLogo();
+        $countries = include base_path(
+            'vendor/umpirsky/country-list/data/en/country.php'
+        );
+
+        return view('marketplace.requirements.buyer-create', compact(
+            'marketplaceUser',
+            'sidebarLogo',
+            'countries'
+        ));
+    }
+
+    /**
+     * Display the Marketplace Seller Requirement Form
+     */
+    public function createMarketplaceSeller()
+    {
+        $marketplaceUser = Auth::guard('marketplace')->user();
+
+        abort_unless($marketplaceUser, 401);
+
+        $sidebarLogo = $this->getMarketplaceSidebarLogo();
+
+        $countries = include base_path(
+            'vendor/umpirsky/country-list/data/en/country.php'
+        );
+        return view('marketplace.requirements.seller-create', compact(
+            'marketplaceUser',
+            'sidebarLogo',
+            'countries'
+        ));
+    }
+
+    /**
+     * Store an additional Buyer Requirement from Marketplace.
+     */
+    public function storeMarketplaceBuyer(
+        StoreMarketplaceBuyerRequirementRequest $request
+    ) {
+        return $this->saveMarketplaceRequirement(
+            $request,
+            TradeBuyer::class
+        );
+    }
+
+    /**
+     * Store an additional Seller Requirement from Marketplace.
+     */
+    public function storeMarketplaceSeller(
+        StoreMarketplaceSupplierRequirementRequest $request
+    ) {
+        return $this->saveMarketplaceRequirement(
+            $request,
+            TradeSupplier::class
+        );
+    }
+
+    /**
+     * Save an additional Marketplace requirement.
+     */
+    private function saveMarketplaceRequirement(
+        FormRequest $request,
+        string $modelClass
+    ) {
+        $marketplaceUser = Auth::guard('marketplace')->user();
+
+        abort_unless(
+            $marketplaceUser instanceof MarketplaceUser,
+            401
+        );
+
+        // Validate product fields only.
+        $validated = $request->validated();
+
+        // Retrieve company/contact information from trusted server-side records.
+        $companyProfile = $this->getMarketplaceCompanyProfile(
+            $marketplaceUser
+        );
+
+        // Combine validated product fields with trusted company information.
+        $data = array_merge(
+            $validated,
+            $companyProfile
+        );
+
+        // These declarations were not presented in the additional requirement form.
+        $data['information_accuracy_declaration'] = false;
+        $data['verification_authorization'] = false;
+
+        // Save the requirement through the authenticated user's relationship.
+        DB::transaction(function () use (
+            $marketplaceUser,
+            $modelClass,
+            $data
+        ) {
+            if ($modelClass === TradeBuyer::class) {
+
+                $marketplaceUser->buyerRequirements()->create($data);
+
+            } elseif ($modelClass === TradeSupplier::class) {
+
+                $marketplaceUser->sellerRequirements()->create($data);
+
+            } else {
+                throw new \InvalidArgumentException(
+                    'Unsupported requirement model.'
+                );
+            }
+        });
+
+        return redirect()
+            ->route('marketplace.my-requirements')
+            ->with(
+                'success',
+                'Your additional requirement has been submitted successfully.'
+            );
     }
 }

@@ -44,15 +44,20 @@ Route::get('/request-membership/freight-forwarding', function () {
 
 })->name('membership.freight-forwarding');
 
-Route::get('/search/suppliers', [
+Route::get('/search/trade-requirements', [
     TradeRequirementController::class,
-    'suppliers'
-])->name('search.suppliers');
+    'tradeRequirements'
+])->name('search.trade-requirements');
 
-Route::get('/search/buyers', [
-    TradeRequirementController::class,
-    'buyers'
-])->name('search.buyers');
+// Route::get('/search/suppliers', [
+//     TradeRequirementController::class,
+//     'suppliers'
+// ])->name('search.suppliers');
+
+// Route::get('/search/buyers', [
+//     TradeRequirementController::class,
+//     'buyers'
+// ])->name('search.buyers');
 
 Route::get('/create-account', function (Illuminate\Http\Request $request) {
 
@@ -165,12 +170,98 @@ Route::prefix('marketplace')
         
         Route::get('/chats', [MarketplaceConversationController::class, 'index'])
             ->name('chats.index');
+
         Route::post('/conversations/{conversation}/messages', [MarketplaceConversationController::class, 'sendMessage'])
             ->whereNumber('conversation')
             ->middleware('throttle:30,1')
             ->name('chat.messages.store');
+        
+        Route::post('/conversations/{conversation}/requirements/{conversationRequirement}/accept', [
+            MarketplaceConversationController::class,
+            'accept'
+        ])
+            ->whereNumber('conversation')
+            ->whereNumber('conversationRequirement')
+            ->middleware('throttle:10,1')
+            ->name('chat.accept');
 
-            });
+        Route::post('/conversations/{conversation}/requirements/{conversationRequirement}/confirm', [
+            MarketplaceConversationController::class,
+            'confirm',
+        ])
+            ->whereNumber('conversation')
+            ->whereNumber('conversationRequirement')
+            ->middleware('throttle:10,1')
+            ->name('chat.confirm');
+
+        
+        Route::post('/conversations/{conversation}/requirements/{conversationRequirement}/reject', [
+            MarketplaceConversationController::class,
+            'reject',
+        ])
+            ->whereNumber('conversation')
+            ->whereNumber('conversationRequirement')
+            ->middleware('throttle:10,1')
+            ->name('chat.reject');
+
+        
+        Route::post('/conversations/{conversation}/requirements/{conversationRequirement}/cancel', [
+            MarketplaceConversationController::class,
+            'cancel',
+        ])
+            ->whereNumber('conversation')
+            ->whereNumber('conversationRequirement')
+            ->middleware('throttle:10,1')
+            ->name('chat.cancel');
+
+        Route::post('/conversations/{conversation}/requirements/{conversationRequirement}/confirm-cancellation', [
+            MarketplaceConversationController::class,
+            'confirmCancellation',
+        ])
+            ->whereNumber('conversation')
+            ->whereNumber('conversationRequirement')
+            ->middleware('throttle:10,1')
+            ->name('chat.confirm-cancellation');
+
+        Route::post('/conversations/{conversation}/requirements/{conversationRequirement}/decline-cancellation', [
+            MarketplaceConversationController::class,
+            'declineCancellation',
+        ])
+            ->whereNumber('conversation')
+            ->whereNumber('conversationRequirement')
+            ->middleware('throttle:10,1')
+            ->name('chat.decline-cancellation');
+
+        Route::get('/conversations/{conversation}/attachments/{attachment}', [
+            MarketplaceConversationController::class,
+            'downloadAttachment',
+        ])
+            ->whereNumber('conversation')
+            ->whereNumber('attachment')
+            ->name('chat.attachments.download');
+        
+        // Additional Marketplace Requirements
+        Route::get('/requirements/buyer/create', [
+            TradeRequirementController::class,
+            'createMarketplaceBuyer'
+        ])->name('requirements.buyer.create');
+
+        Route::post('/requirements/buyer', [
+            TradeRequirementController::class,
+            'storeMarketplaceBuyer'
+        ])->name('requirements.buyer.store');
+
+        Route::get('/requirements/seller/create', [
+            TradeRequirementController::class,
+            'createMarketplaceSeller'
+        ])->name('requirements.seller.create');
+
+        Route::post('/requirements/seller', [
+            TradeRequirementController::class,
+            'storeMarketplaceSeller'
+        ])->name('requirements.seller.store');
+
+    });
 
 Route::get('/trade-member/company-logo', [TraderController::class, 'companyLogo'])
     ->middleware('auth:trade_member')
@@ -301,10 +392,3 @@ Route::post('/marketplace/login', [MarketplaceAuthController::class, 'store'])
     ->name('marketplace.login.submit');
 
 
-Route::post('/conversations/{conversation}/messages', [
-    MarketplaceConversationController::class,
-    'sendMessage',
-])
-    ->whereNumber('conversation')
-    ->middleware('throttle:30,1')
-    ->name('chat.messages.store');

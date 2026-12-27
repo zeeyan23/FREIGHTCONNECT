@@ -88,6 +88,32 @@
         @endif
 
 
+
+        {{-- Submit Buyer Requirement --}}
+        <a href="{{ route('marketplace.requirements.buyer.create') }}" class="dashboard-card">
+            <div class="dashboard-icon buyer-icon">
+                <i class="fa-solid fa-file-circle-plus"></i>
+            </div>
+            <div>
+                <h4>Submit Buyer Requirement</h4>
+                <p>Post a new purchase requirement and connect with potential suppliers.</p>
+            </div>
+            <i class="fa-solid fa-arrow-right card-arrow"></i>
+        </a>
+
+        {{-- Submit Seller Requirement --}}
+        <a href="{{ route('marketplace.requirements.seller.create') }}" class="dashboard-card">
+            <div class="dashboard-icon seller-icon">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+            <div>
+                <h4>Submit Seller Requirement</h4>
+                <p>Post a new supply offer and connect with potential buyers.</p>
+            </div>
+            <i class="fa-solid fa-arrow-right card-arrow"></i>
+        </a>
+
+
         {{-- My Requirements --}}
         <a href="{{ route('marketplace.my-requirements') }}" class="dashboard-card">
             <div class="dashboard-icon requirements-icon">

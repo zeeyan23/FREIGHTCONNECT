@@ -114,7 +114,8 @@
                     Contact
                 </a>
 
-                <div class="nav-item ms-lg-2">
+                <div class="nav-item ms-lg-2 marketplace-avatar-wrapper">
+
                     <a
                         href="{{ $isLoggedIn ? route('marketplace.index') : route('marketplace.login') }}"
                         class="navbar-company-avatar text-decoration-none"
@@ -127,6 +128,17 @@
                             <i class="fa-solid fa-user" aria-hidden="true"></i>
                         @endif
                     </a>
+
+                    @if (!$isLoggedIn)
+                        <div class="marketplace-login-tooltip" id="marketplaceLoginTooltip">
+                            <span class="tooltip-message">
+                                Already have a Trade Member account?
+                            </span>
+                            <a href="{{ route('marketplace.login') }}">Login here</a>
+                            <span class="tooltip-arrow"></span>
+                        </div>
+                    @endif
+
                 </div>
             </div>
         </div>
@@ -148,6 +160,14 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('scroll', handleNavbarScroll, {
         passive: true
     });
+
+    const loginTooltip = document.getElementById('marketplaceLoginTooltip');
+
+    if (loginTooltip) {
+        setTimeout(function () {
+            loginTooltip.classList.add('tooltip-hide');
+        }, 6000);
+    }
 });
 
 </script>

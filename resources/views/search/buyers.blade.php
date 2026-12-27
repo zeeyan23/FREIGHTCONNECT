@@ -1,8 +1,4 @@
-@extends('layouts.app')
 
-@section('body-class', 'freight-forwarding-page')
-
-@section('content')
 
 <div class="membership-form-page">
 
@@ -10,7 +6,6 @@
     <section class="membership-form-header">
         <div class="container">
             <div class="form-header-content">
-                <span class="form-header-label">BUY / SOURCE</span>
                 <h1>Submit Your Purchase Requirement</h1>
             </div>
         </div>
@@ -873,245 +868,224 @@
 
 </div>
 
-@include('components.selection-modal', [
-        'id' => 'tradeMemberAccessModal',
-        'label' => 'TRADE MEMBER ACCESS',
-        'title' => 'Are you a FreightConnect Trade Member?',
-        'description' => '',
-        'options' => [
-            [
-                'title' => 'Yes, I am a Trade Member',
-                'description' => 'Log in using your registered business email and password to continue.',
-                'icon' => 'fa-solid fa-user-check',
-                'url' => '#tradeMemberLogin',
-            ],
-            [
-                'title' => 'Continue as a Guest',
-                'description' => 'Proceed without logging in and provide your company and contact details.',
-                'icon' => 'fa-solid fa-user-plus',
-                'url' => '#guestUser',
-            ],
-        ],
-        'showTradeLogin' => true,
-    ])
     
 <script>
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    @guest('trade_member')
-        setTimeout(function () {
+    // @guest('trade_member')
+    //     setTimeout(function () {
 
-            const modalTrigger = document.createElement('button');
+    //         const modalTrigger = document.createElement('button');
 
-            modalTrigger.type = 'button';
-            modalTrigger.setAttribute('data-bs-toggle', 'modal');
-            modalTrigger.setAttribute(
-                'data-bs-target',
-                '#tradeMemberAccessModal'
-            );
+    //         modalTrigger.type = 'button';
+    //         modalTrigger.setAttribute('data-bs-toggle', 'modal');
+    //         modalTrigger.setAttribute(
+    //             'data-bs-target',
+    //             '#tradeMemberAccessModal'
+    //         );
 
-            document.body.appendChild(modalTrigger);
+    //         document.body.appendChild(modalTrigger);
 
-            modalTrigger.click();
+    //         modalTrigger.click();
 
-            modalTrigger.remove();
+    //         modalTrigger.remove();
 
-        }, 2000);
+    //     }, 2000);
 
 
-        const emailInput = document.getElementById('business_email');
-        const feedback = document.getElementById('business-email-feedback');
+    //     const emailInput = document.getElementById('business_email');
+    //     const feedback = document.getElementById('business-email-feedback');
 
-        if (!emailInput || !feedback) {
-            console.log('Email input or feedback element not found.');
-            return;
-        }
+    //     if (!emailInput || !feedback) {
+    //         console.log('Email input or feedback element not found.');
+    //         return;
+    //     }
 
-        let debounceTimer;
-        let requestController;
+    //     let debounceTimer;
+    //     let requestController;
 
-        emailInput.addEventListener('input', function () {
+    //     emailInput.addEventListener('input', function () {
 
-            clearTimeout(debounceTimer);
+    //         clearTimeout(debounceTimer);
 
-            if (requestController) {
-                requestController.abort();
-            }
+    //         if (requestController) {
+    //             requestController.abort();
+    //         }
 
-            emailInput.dataset.tradeMemberRegistered = 'false';
+    //         emailInput.dataset.tradeMemberRegistered = 'false';
 
-            feedback.textContent = '';
-            feedback.className = 'd-block mt-2 small';
+    //         feedback.textContent = '';
+    //         feedback.className = 'd-block mt-2 small';
 
-            const email = emailInput.value.trim();
+    //         const email = emailInput.value.trim();
 
-            if (!email || !emailInput.checkValidity()) {
-                return;
-            }
+    //         if (!email || !emailInput.checkValidity()) {
+    //             return;
+    //         }
 
-            feedback.textContent = 'Checking email...';
-            feedback.classList.add('text-muted');
+    //         feedback.textContent = 'Checking email...';
+    //         feedback.classList.add('text-muted');
 
-            debounceTimer = setTimeout(async function () {
+    //         debounceTimer = setTimeout(async function () {
 
-                requestController = new AbortController();
+    //             requestController = new AbortController();
 
-                try {
+    //             try {
 
-                    const response = await fetch(
-                        "{{ route('guest.email.check-trade-member') }}",
-                        {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                            },
-                            body: JSON.stringify({ email: email }),
-                            signal: requestController.signal
-                        }
-                    );
+    //                 const response = await fetch(
+    //                     "{{ route('guest.email.check-trade-member') }}",
+    //                     {
+    //                         method: 'POST',
+    //                         headers: {
+    //                             'Content-Type': 'application/json',
+    //                             'Accept': 'application/json',
+    //                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+    //                         },
+    //                         body: JSON.stringify({ email: email }),
+    //                         signal: requestController.signal
+    //                     }
+    //                 );
 
-                    if (!response.ok) {
-                        throw new Error('Email check failed.');
-                    }
+    //                 if (!response.ok) {
+    //                     throw new Error('Email check failed.');
+    //                 }
 
-                    const result = await response.json();
+    //                 const result = await response.json();
 
-                    if (emailInput.value.trim().toLowerCase() !== email.toLowerCase()) {
-                        return;
-                    }
+    //                 if (emailInput.value.trim().toLowerCase() !== email.toLowerCase()) {
+    //                     return;
+    //                 }
 
-                    feedback.className = 'd-block mt-2 small';
+    //                 feedback.className = 'd-block mt-2 small';
 
-                    if (result.registered) {
+    //                 if (result.registered) {
 
-                        emailInput.dataset.tradeMemberRegistered = 'true';
+    //                     emailInput.dataset.tradeMemberRegistered = 'true';
 
-                        feedback.textContent =
-                            'This email is already registered as a Trade Member. Please use the Trade Member login option.';
+    //                     feedback.textContent =
+    //                         'This email is already registered as a Trade Member. Please use the Trade Member login option.';
 
-                        feedback.classList.add('text-danger');
+    //                     feedback.classList.add('text-danger');
 
-                    } else {
+    //                 } else {
 
-                        feedback.textContent =
-                            'Email is available for non-member registration.';
+    //                     feedback.textContent =
+    //                         'Email is available for non-member registration.';
 
-                        feedback.classList.add('text-success');
+    //                     feedback.classList.add('text-success');
 
-                    }
+    //                 }
 
-                } catch (error) {
+    //             } catch (error) {
 
-                    if (error.name !== 'AbortError') {
+    //                 if (error.name !== 'AbortError') {
 
-                        console.error('Email check error:', error);
+    //                     console.error('Email check error:', error);
 
-                        feedback.textContent =
-                            'Unable to verify this email right now. Please try again.';
+    //                     feedback.textContent =
+    //                         'Unable to verify this email right now. Please try again.';
 
-                        feedback.className = 'd-block mt-2 small text-danger';
-                    }
+    //                     feedback.className = 'd-block mt-2 small text-danger';
+    //                 }
 
-                }
+    //             }
 
-            }, 500);
+    //         }, 500);
 
-        });
-    @endguest
+    //     });
+    // @endguest
 
-    const guestOption = document.querySelector(
-        '#tradeMemberAccessModal a[href="#guestUser"]'
-    );
+    // const guestOption = document.querySelector(
+    //     '#tradeMemberAccessModal a[href="#guestUser"]'
+    // );
 
-    const modalElement = document.getElementById(
-        'tradeMemberAccessModal'
-    );
+    // const modalElement = document.getElementById(
+    //     'tradeMemberAccessModal'
+    // );
 
-    const loginOption = modalElement.querySelector(
-        'a[href="#tradeMemberLogin"]'
-    );
+    // const loginOption = modalElement.querySelector(
+    //     'a[href="#tradeMemberLogin"]'
+    // );
 
-    const selectionOptions = modalElement.querySelector(
-        '.selection-options'
-    );
+    // const selectionOptions = modalElement.querySelector(
+    //     '.selection-options'
+    // );
 
-    const loginPanel = modalElement.querySelector(
-        '#tradeMemberLoginPanel'
-    );
+    // const loginPanel = modalElement.querySelector(
+    //     '#tradeMemberLoginPanel'
+    // );
 
-    const backButton = modalElement.querySelector(
-        '#backToTradeMemberOptions'
-    );
+    // const backButton = modalElement.querySelector(
+    //     '#backToTradeMemberOptions'
+    // );
 
-    const infoSection = modalElement.querySelector(
-        '.selection-modal-info'
-    );
+    // const infoSection = modalElement.querySelector(
+    //     '.selection-modal-info'
+    // );
 
-    const modalDescription = modalElement.querySelector(
-        '#tradeMemberAccessModalDescription'
-    );
+    // const modalDescription = modalElement.querySelector(
+    //     '#tradeMemberAccessModalDescription'
+    // );
 
-    if (guestOption) {
-        guestOption.addEventListener('click', function (event) {
-            event.preventDefault();
+    // if (guestOption) {
+    //     guestOption.addEventListener('click', function (event) {
+    //         event.preventDefault();
 
-            const modalElement = document.getElementById(
-                'tradeMemberAccessModal'
-            );
+    //         const modalElement = document.getElementById(
+    //             'tradeMemberAccessModal'
+    //         );
 
-            const closeButton = modalElement.querySelector(
-                '[data-bs-dismiss="modal"]'
-            );
+    //         const closeButton = modalElement.querySelector(
+    //             '[data-bs-dismiss="modal"]'
+    //         );
 
-            if (closeButton) {
-                closeButton.click();
-            }
-        });
-    }
+    //         if (closeButton) {
+    //             closeButton.click();
+    //         }
+    //     });
+    // }
 
-    if (loginOption && loginPanel) {
+    // if (loginOption && loginPanel) {
 
-        loginOption.addEventListener('click', function (event) {
+    //     loginOption.addEventListener('click', function (event) {
 
-            event.preventDefault();
+    //         event.preventDefault();
 
-            selectionOptions.classList.add('d-none');
-            loginPanel.classList.remove('d-none');
+    //         selectionOptions.classList.add('d-none');
+    //         loginPanel.classList.remove('d-none');
 
-            if (infoSection) {
-                infoSection.classList.add('d-none');
-            }
+    //         if (infoSection) {
+    //             infoSection.classList.add('d-none');
+    //         }
 
-            if (modalDescription) {
-                modalDescription.classList.add('d-none');
-            }
+    //         if (modalDescription) {
+    //             modalDescription.classList.add('d-none');
+    //         }
 
-        });
+    //     });
 
         
-    }
+    // }
 
-    if (backButton) {
+    // if (backButton) {
 
-        backButton.addEventListener('click', function () {
+    //     backButton.addEventListener('click', function () {
 
-            loginPanel.classList.add('d-none');
-            selectionOptions.classList.remove('d-none');
+    //         loginPanel.classList.add('d-none');
+    //         selectionOptions.classList.remove('d-none');
 
-            if (infoSection) {
-                infoSection.classList.remove('d-none');
-            }
+    //         if (infoSection) {
+    //             infoSection.classList.remove('d-none');
+    //         }
 
-            if (modalDescription) {
-                modalDescription.classList.remove('d-none');
-            }
+    //         if (modalDescription) {
+    //             modalDescription.classList.remove('d-none');
+    //         }
 
-        });
+    //     });
 
-    }
+    // }
     
     const freightForm = document.getElementById("buyerForm");
     const phoneInput = document.getElementById('phone_number');
@@ -1207,6 +1181,4 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 
-    
-@endsection
 @include('components.non-trade-member-email-verification')

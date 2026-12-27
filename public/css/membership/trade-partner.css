@@ -4,8 +4,9 @@ body.trade-partner-form-page {
 }
 
 .membership-form-page {
-    background: #f5f7fa;
+    background: #f5f7fa !important;
     min-height: 100vh;
+    border-radius: 20px !important;
 }
 
 .membership-agreement {
@@ -84,7 +85,7 @@ body.trade-partner-form-page {
 
 .membership-form-header {
     /* background: #0056da; */
-    padding: 50px 0 50px;
+    padding: 30px 50px 30px 50px !important;
     /* color: #ffffff; */
 }
 
@@ -113,7 +114,7 @@ body.trade-partner-form-page {
 .form-header-content h1 {
     margin: 0 0 18px;
 
-    font-size: clamp(38px, 5vw, 58px);
+    font-size: clamp(38px, 5vw, 48px) !important;
     line-height: 1.1;
     font-weight: 700;
     color: #0056da;
@@ -139,7 +140,7 @@ body.trade-partner-form-page {
 ========================================= */
 
 .membership-form-section {
-    padding: 0 0 70px;
+    padding: 0 !important;
 }
 
 
