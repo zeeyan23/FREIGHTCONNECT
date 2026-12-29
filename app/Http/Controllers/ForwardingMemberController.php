@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 use App\Mail\ForwardingApplicationSubmitted;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
 
 class ForwardingMemberController extends Controller
 {
@@ -38,12 +40,27 @@ class ForwardingMemberController extends Controller
             ->store('forwarding-documents/business-activity', 'local');
 
         // Save the application first.
+        $generatedPassword = Str::password(16);
+        $validated['password'] = Hash::make($generatedPassword);
         $application = ForwardingMemberAccount::create($validated);
+
 
         // Send confirmation email using Laravel Mail.
         try {
             Mail::to($application->business_email)->send(
                 new ForwardingApplicationSubmitted($application)
+            );
+        } catch (Throwable $e) {
+            Log::error('Forwarding application email failed.', [
+                'application_id' => $application->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+         // Send confirmation email using Laravel Mail.
+        try {
+            Mail::to($application->business_email)->send(
+                new ForwardingMemberPasswordMail($generatedPassword)
             );
         } catch (Throwable $e) {
             Log::error('Forwarding application email failed.', [

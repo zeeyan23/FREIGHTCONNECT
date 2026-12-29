@@ -11,6 +11,7 @@ class ForwardingMemberAccount extends Model
     protected $fillable = [
         'company_name',
         'business_email',
+        'password',
         'phone',
         'phone_full',
         'phone_dial_code',
@@ -52,6 +53,10 @@ class ForwardingMemberAccount extends Model
         'membership_status',
         'membership_terms_accepted',
         'application_status',
+    ];
+
+    protected $hidden = [
+    'password',
     ];
 
     protected $casts = [

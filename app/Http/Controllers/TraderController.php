@@ -10,7 +10,10 @@ use Google\Service\Sheets\ValueRange;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 use App\Mail\TraderApplicationSubmitted;
+use App\Mail\TradeMemberPasswordMail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
 
 class TraderController extends Controller
 {
@@ -31,14 +34,15 @@ class TraderController extends Controller
                 ->file('company_logo')
                 ->store('trader-logos', 'local');
         }
-
+         $generatedPassword = Str::password(16);
+         $validated['password']=Hash::make($generatedPassword);
         // Save to MySQL first.
         // application_status will default to "pending" in the database.
         $trader = TraderMemberAccount::create($validated);
 
         // $result = sendTraderApplicationEmail($trader);
 
-        // Send confirmation email to the business email address.
+        // Send welcome email to the business email address.
         try {
             Log::info('Trader confirmation email attempt started.', [
                 'trader_id' => $trader->id,
@@ -47,12 +51,34 @@ class TraderController extends Controller
 
             Mail::to($trader->business_email)
                 ->send(new TraderApplicationSubmitted($trader));
+                
 
             Log::info('Trader confirmation email send completed.', [
                 'trader_id' => $trader->id,
             ]);
         } catch (Throwable $e) {
             Log::error('Trader application email failed.', [
+                'trader_id' => $trader->id,
+                'exception' => $e->getMessage(),
+            ]);
+        }
+
+        // Send password email to the business email address.
+        try {
+            Log::info('Password email attempt started.', [
+                'trader_id' => $trader->id,
+                'business_email_present' => !empty($trader->business_email),
+            ]);
+
+            Mail::to($trader->business_email)
+                ->send(new TradeMemberPasswordMail($generatedPassword));
+                
+
+            Log::info('Password email send completed.', [
+                'trader_id' => $trader->id,
+            ]);
+        } catch (Throwable $e) {
+            Log::error('Password application email failed.', [
                 'trader_id' => $trader->id,
                 'exception' => $e->getMessage(),
             ]);

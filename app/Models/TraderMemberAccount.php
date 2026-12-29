@@ -14,6 +14,7 @@ class TraderMemberAccount extends Model
         'city',
         'business_address',
         'business_email',
+        'password',
         'company_website',
         'company_logo',
         'contact_person',
@@ -61,6 +62,10 @@ class TraderMemberAccount extends Model
         'needs_logistics_support' => 'boolean',
     ];
 
+    protected $hidden = [
+    'password',
+    ];
+    
     public function credentials()
     {
         return $this->hasOne(TradeMemberCredential::class);
