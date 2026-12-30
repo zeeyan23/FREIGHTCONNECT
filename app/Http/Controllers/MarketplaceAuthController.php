@@ -19,8 +19,11 @@ class MarketplaceAuthController extends Controller
         if (Auth::guard('marketplace')->check()) {
             return redirect()->route('marketplace.buyers');
         }
+        $countries = include base_path(
+            'vendor/umpirsky/country-list/data/en/country.php'
+        );
+            return view('marketplace.auth.login', compact('countries'));
 
-        return view('marketplace.auth.login');
     }
 
     /**
