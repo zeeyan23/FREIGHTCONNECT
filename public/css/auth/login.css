@@ -10,6 +10,122 @@ body.login-page {
 }
 
 
+.signup-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 40px;
+}
+
+/* Sticky left column */
+.signup-wrapper > .auth-intro {
+    position: sticky;
+    top: 100px;
+    align-self: start;
+    height: fit-content;
+}
+
+/* Right column */
+.auth-forms {
+    width: 100%;
+    min-width: 0;
+}
+
+.auth-forms > .auth-card {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Hide inactive card */
+.auth-forms > .auth-card[hidden] {
+    display: none !important;
+}
+
+/* Slide-up animation */
+.auth-card.slide-up {
+    animation: authSlideUp 0.45s ease-out both;
+}
+
+@keyframes authSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Login and registration switch links */
+.auth-switch-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #2563eb;
+    font-size: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-switch-link:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+/* Mobile responsive */
+@media (max-width: 991px) {
+    .signup-wrapper {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .signup-wrapper > .auth-intro {
+        position: static;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .auth-card.slide-up {
+        animation: none;
+    }
+}
+
+.signup-wrapper{
+     display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+.signup-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 40px;
+}
+
+.signup-wrapper > .auth-intro {
+    position: sticky;
+    top: 100px;
+    align-self: start;
+    height: fit-content;
+}
+
+.signup-wrapper > .auth-card {
+    min-width: 0;
+    width: 100%;
+}
+
+
+.auth-forms > .auth-card {
+    scroll-margin-top: 100px;
+}
 /* =========================================================
    LEFT INTRO
    ========================================================= */
