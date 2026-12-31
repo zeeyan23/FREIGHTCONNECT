@@ -28,74 +28,6 @@ document.addEventListener('DOMContentLoaded', function () {
         'meta[name="csrf-token"]'
     )?.content;
 
-    // Check whether the business email is already registered
-    const emailFeedback = document.getElementById('business-email-feedback');
-    const businessEmailInput = document.getElementById('business_email');
-
-    let emailCheckTimer = null;
-    let emailCheckStatus = 'idle';
-    let lastCheckedEmail = '';
-
-    if (businessEmailInput && emailFeedback) {
-        businessEmailInput.addEventListener('input', function () {
-            clearTimeout(emailCheckTimer);
-
-            const email = this.value.trim();
-
-            emailFeedback.textContent = '';
-            emailFeedback.className = 'd-block mt-1';
-
-            emailCheckStatus = 'idle';
-            lastCheckedEmail = '';
-
-            if (!email || !this.validity.valid) {
-                return;
-            }
-
-            emailCheckStatus = 'checking';
-
-            emailFeedback.textContent = 'Checking email...';
-
-            emailCheckTimer = setTimeout(async () => {
-                try {
-                    const response = await fetch(this.dataset.checkUrl, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': csrfToken
-                        },
-                        body: JSON.stringify({ email })
-                    });
-
-                    if (!response.ok) {
-                        throw new Error('Email check failed.');
-                    }
-
-                    const data = await response.json();
-
-                    lastCheckedEmail = email;
-
-                    if (data.registered) {
-                        emailCheckStatus = 'registered';
-                        emailFeedback.textContent = 'This email is already registered.';
-                        emailFeedback.classList.add('text-danger');
-                    } else {
-                        emailCheckStatus = 'available';
-                        emailFeedback.textContent = 'Email is available.';
-                        emailFeedback.classList.add('text-success');
-                    }
-
-                } catch (error) {
-                    emailFeedback.textContent = 'Unable to check email. Please try again.';
-                    emailFeedback.classList.add('text-danger');
-                    emailCheckStatus = 'error';
-                    lastCheckedEmail = '';
-                }
-            }, 500);
-        });
-    }
-
     // Modal controls
     function openModal() {
         modal.classList.add('active');
@@ -259,24 +191,6 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // Check email availability before requesting OTP
-        if (
-            emailCheckStatus === 'registered' &&
-            lastCheckedEmail === email
-        ) {
-            alert('This email is already registered. Please use another email address.');
-            emailInput.focus();
-            return;
-        }
-
-        if (
-            emailCheckStatus !== 'available' ||
-            lastCheckedEmail !== email
-        ) {
-            alert('Please wait until your email availability check is complete.');
-            emailInput.focus();
-            return;
-        }
         currentInput = emailInput;
         currentTrigger = trigger;
         currentEmail = email;

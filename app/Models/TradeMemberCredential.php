@@ -41,9 +41,4 @@ class TradeMemberCredential extends Authenticatable
     {
         return $this->hasMany(TradeMemberLogin::class);
     }
-
-    public function passwordSetups(): HasMany
-    {
-        return $this->hasMany(TradeMemberPasswordSetup::class);
-    }
 }

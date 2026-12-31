@@ -474,7 +474,6 @@
                                     name="business_email"
                                     class="form-control"
                                     value="{{ $tradeMember?->business_email ?? '' }}"
-                                    data-check-url="{{ route('guest.email.check-trade-member') }}"
                                     required
                                 >
 
