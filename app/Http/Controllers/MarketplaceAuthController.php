@@ -28,6 +28,7 @@ class MarketplaceAuthController extends Controller
      */
 
 
+    
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -59,10 +60,11 @@ class MarketplaceAuthController extends Controller
                     ->onlyInput('email');
             }
 
-            // Retrieve the existing Trade Member credentials.
-            $credential = $member->credentials;
-
-            if (!$credential || !Hash::check($password, $credential->password)) {
+            // Verify password stored directly in trader_member_account.
+            if (
+                empty($member->password) ||
+                !Hash::check($password, $member->password)
+            ) {
                 return back()
                     ->withErrors([
                         'email' => 'The email or password you entered is incorrect.',
@@ -78,7 +80,7 @@ class MarketplaceAuthController extends Controller
 
             try {
 
-                $user = DB::transaction(function () use ($email, $member, $credential) {
+                $user = DB::transaction(function () use ($email, $member) {
 
                     $marketplaceUser = MarketplaceUser::query()
                         ->where('email', $email)
@@ -89,7 +91,7 @@ class MarketplaceAuthController extends Controller
 
                         $marketplaceUser = MarketplaceUser::create([
                             'email' => $email,
-                            'email_verified_at' => $credential->email_verified_at ?? now(),
+                            'email_verified_at' => now(),
                             'trader_member_account_id' => $member->id,
                         ]);
 
@@ -107,11 +109,6 @@ class MarketplaceAuthController extends Controller
 
                         if (!$marketplaceUser->trader_member_account_id) {
                             $updates['trader_member_account_id'] = $member->id;
-                        }
-
-                        if (!$marketplaceUser->email_verified_at) {
-                            $updates['email_verified_at'] =
-                                $credential->email_verified_at ?? now();
                         }
 
                         if (!empty($updates)) {
@@ -185,5 +182,6 @@ class MarketplaceAuthController extends Controller
             route('marketplace.buyers')
         );
     }
+
 
 }

@@ -134,7 +134,7 @@
 
                         <div class="col-md-6">
 
-                            <label for="business_email">
+                           <label for="business_email">
                                 Email ID<span>*</span>
                             </label>
 
@@ -143,9 +143,30 @@
                                 class="form-control"
                                 id="business_email"
                                 name="business_email"
+                                data-check-url="{{ route('guest.email.check-trade-member') }}"
                                 placeholder="Enter email ID"
+                                value="{{ old('business_email') }}"
                                 required
                             >
+
+                            <small
+                                id="business-email-feedback"
+                                class="d-block mt-1"
+                                aria-live="polite"
+                            ></small>
+
+                            <small class="text-muted membership-agreement-text">
+                                Verify the
+                                <a href="javascript:void(0);" class="verify-business-email">
+                                    email here.
+                                </a>
+                            </small>
+
+                            @error('business_email')
+                                <small class="text-danger d-block mt-1">
+                                    {{ $message }}
+                                </small>
+                            @enderror
 
                         </div>
 
@@ -1525,5 +1546,75 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 </script>
+
+
+<div class="guest-email-verification-overlay"
+     id="guestEmailVerificationModal"
+     data-request-url="{{ route('membership.email.request-otp') }}"
+     data-verify-url="{{ route('membership.email.verify-otp') }}">
+
+    <div class="guest-email-verification-card">
+
+        <button type="button"
+                class="guest-email-close"
+                id="closeGuestEmailVerification">
+            &times;
+        </button>
+
+        <div class="guest-email-icon">
+            <i class="fa-regular fa-envelope"></i>
+        </div>
+
+        <h4>Verify Your Email</h4>
+
+        <p class="guest-email-description">
+            We've sent a verification code to
+        </p>
+
+        <p class="guest-email-address" id="guestVerificationEmail">
+            name@company.com
+        </p>
+
+        <div class="guest-otp-inputs" id="guestOtpInputs">
+
+            @for($i = 0; $i < 6; $i++)
+                <input
+                    type="text"
+                    class="guest-otp-box"
+                    maxlength="1"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                >
+            @endfor
+
+        </div>
+
+        <div class="guest-otp-message"
+             id="guestOtpMessage"></div>
+
+        <button type="button"
+                class="guest-verify-button"
+                id="verifyGuestEmailOtp">
+            Verify Email
+        </button>
+
+        <div class="guest-resend-section">
+            Didn't receive the code?
+
+            <button type="button"
+                    id="resendGuestEmailOtp"
+                    disabled>
+                Resend in <span id="guestOtpCountdown">60</span>s
+            </button>
+        </div>
+
+        <div class="guest-email-security">
+            <i class="fa-solid fa-shield-halved"></i>
+            Your email verification is secure.
+        </div>
+
+    </div>
+
+</div>
 
 @endsection
