@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,29 +8,33 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('trade_buyers', function (Blueprint $table) {
+        if (!Schema::hasColumn('trade_buyers', 'preferred_incoterm')) {
+            Schema::table('trade_buyers', function (Blueprint $table) {
+                $table->string('preferred_incoterm')
+                    ->nullable()
+                    ->after('country_of_supply');
+            });
+        }
 
-            $table->string('preferred_incoterm')
-                ->nullable()
-                ->after('country_of_supply');
+        if (!Schema::hasColumn('trade_buyers', 'valid_until')) {
+            Schema::table('trade_buyers', function (Blueprint $table) {
+                $table->date('valid_until')
+                    ->nullable()
+                    ->after('additional_requirements');
+            });
+        }
 
-            $table->date('valid_until')
-                ->nullable()
-                ->after('additional_requirements');
-
-            $table->string('contact_sharing_preference')
-                ->nullable()
-                ->after('valid_until');
-
-        });
+        if (!Schema::hasColumn('trade_buyers', 'contact_sharing_preference')) {
+            Schema::table('trade_buyers', function (Blueprint $table) {
+                $table->string('contact_sharing_preference')
+                    ->nullable()
+                    ->after('valid_until');
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('trade_buyers', function (Blueprint $table) {
-
-            //
-
-        });
+        // Intentionally left empty.
     }
 };

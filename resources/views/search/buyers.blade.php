@@ -697,6 +697,7 @@
                                     type="email"
                                     id="business_email"
                                     name="business_email"
+                                    data-check-url="{{ route('guest.email.check-trade-member') }}"
                                     class="form-control"
                                     placeholder="name@company.com"
                                     required

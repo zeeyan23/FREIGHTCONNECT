@@ -295,6 +295,19 @@ Route::post('/trade-member/verify-otp', [
     'verifyOtp'
 ])->name('trade-member.verify-otp');
 
+// Trade Member password setup
+Route::get('/trade-member/set-password/{token}', [
+    TradeMemberAuthController::class,
+    'showPasswordSetup'
+])->middleware('throttle:10,1')
+  ->name('trade-member.password.setup');
+
+Route::post('/trade-member/set-password/{token}', [
+    TradeMemberAuthController::class,
+    'storePasswordSetup'
+])->middleware('throttle:5,1')
+  ->name('trade-member.password.setup.store');
+  
 // Guest Email Verification
 Route::post(
     '/guest/request-email-otp',
@@ -305,6 +318,18 @@ Route::post(
     '/guest/verify-email-otp',
     [TradeMemberAuthController::class, 'verifyGuestOtp']
 )->name('guest.email.verify-otp');
+
+Route::post(
+    '/membership/request-email-otp',
+    [TradeMemberAuthController::class, 'requestMembershipOtp']
+)->middleware('throttle:10,1')
+  ->name('membership.email.request-otp');
+
+Route::post(
+    '/membership/verify-email-otp',
+    [TradeMemberAuthController::class, 'verifyMembershipOtp']
+)->middleware('throttle:10,1')
+  ->name('membership.email.verify-otp');
 
 Route::post('/trade-member/login', [
     TradeMemberAuthController::class,
